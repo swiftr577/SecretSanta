@@ -507,6 +507,17 @@ button.gift.on{border-color:var(--gold); background:var(--tint); box-shadow:0 0 
 @keyframes trot{from{transform:scaleX(-1) translateY(0) rotate(-4deg)} to{transform:scaleX(-1) translateY(-4px) rotate(4deg)}}
 @media (prefers-reduced-motion: reduce){.skunk,.poo.found,.lane2 .racer.run b{animation:none}}
 
+/* Poison chocolate */
+.choc{display:grid; grid-template-columns:repeat(var(--c),1fr); gap:5px; padding:10px; border-radius:16px; background:#2A1A12}
+.cb{aspect-ratio:1; padding:0; border:0; border-radius:7px; background:linear-gradient(145deg,#96603C,#74472B 55%,#5E3822); box-shadow:inset 0 2px 0 rgba(255,255,255,.16), inset 0 -3px 0 rgba(0,0,0,.22);
+  display:flex; align-items:center; justify-content:center; font-size:1.3rem; line-height:1}
+.cb.poison{background:linear-gradient(145deg,#5BB878,#3F9B5A 55%,#2F7A45)}
+.cb.sel{outline:3px dashed var(--gold); outline-offset:-1px; filter:brightness(1.25)}
+.cb.gone{opacity:0; box-shadow:none}
+.cb.gone.new{animation:chompout .38s ease-in both}
+@keyframes chompout{from{opacity:1; transform:none} to{opacity:0; transform:scale(.25) rotate(25deg)}}
+@media (prefers-reduced-motion: reduce){.cb.gone.new{animation:none}}
+
 /* clock and scores */
 .clock{display:flex; flex-direction:column; gap:12px; align-items:stretch; text-align:center}
 #clock{font-size:4.2rem; line-height:1; font-weight:800; font-variant-numeric:tabular-nums; padding:8px 0}
@@ -1314,6 +1325,7 @@ const GAMES = {
   four: {t:'Four in a row', min:2, lv:['Four in a row, 7 columns wide','Five in a row, 9 columns wide']},
   pairs: {t:'Pairs', min:2, lv:['12 cards','20 cards']},
   rps: {t:'Rock paper scissors', min:2, lv:['First to 3 wins','First to 5 wins']},
+  chomp: {t:'Poison chocolate', min:2, lv:['A 4 by 6 bar','A bigger 5 by 7 bar']},
   cups: {t:'Find the poo', min:1},
   bomb: {t:'Stink bomb', min:2, lv:['A slow fuse','A short fuse']},
   race: {t:'Silly race', min:2, max:6},
@@ -1324,7 +1336,7 @@ const GAMES = {
   quick: {t:'Quick draw', min:2, max:5, lv:['Tap when the screen says go','Watch out for false starts']}
 };
 
-const VERSION = '2.8'; // bump this with each change, and the cache name in sw.js
+const VERSION = '2.9'; // bump this with each change, and the cache name in sw.js
 
 /* ---------- storage ---------- */
 const KEY = 'pass-the-phone-v1';
@@ -1379,6 +1391,7 @@ const snd = (() => {
     drop: () => tone(210, .12, {to: 120, type: 'triangle', vol: .2}),
     flip: () => tone(720, .06, {to: 980, type: 'triangle', vol: .09}),
     thud: () => tone(120, .16, {to: 70, vol: .22}),
+    crunch: () => { for (let i = 0; i < 4; i++) noise(.05, {at: i * .055, f: 1600 + Math.random() * 1800, vol: .24, type: 'bandpass'}); },
     go: () => tone(1100, .22, {type: 'square', vol: .09}),
     tick: () => tone(1500, .03, {type: 'square', vol: .05}),
     roll: () => { for (let i = 0; i < 16; i++) noise(.05, {at: i * .055, f: 700, vol: .08 + i * .008}); },
@@ -1518,7 +1531,7 @@ const TUNES = {
          'E6:2 _:2 E6:2 D6:2 B5:2 G5:2 B5:4  E6:2 _:2 E6:2 D6:2 B5:2 D6:2 E6:4  G6:2 E6:2 C6:2 E6:2 G5:2 C6:2 E6:4  D6:2 D6:2 A5:2 F#5:2 D5:4 _:4',
     drums: {k: 'x---x---x---x---', c: '----x-------x---', h: '--x---x---x---x-'}}
 };
-const TRACK_FOR = {cups: 'fair', bomb: 'sneaky', race: 'happy', wheel: 'cheeky', imp: 'tense', spy: 'sneaky', agent: 'stakeout', wolf: 'spooky', fire: 'happy', pump: 'fair', stopc: 'ticktock', quick: 'arcade', char: 'showtime', rps: 'duel',
+const TRACK_FOR = {chomp: 'puzzle', cups: 'fair', bomb: 'sneaky', race: 'happy', wheel: 'cheeky', imp: 'tense', spy: 'sneaky', agent: 'stakeout', wolf: 'spooky', fire: 'happy', pump: 'fair', stopc: 'ticktock', quick: 'arcade', char: 'showtime', rps: 'duel',
   who: 'guest', tod: 'groove', mlt: 'cheeky', wyr: 'thisorthat', quiz: 'quiz', num: 'countdown', hang: 'puzzle', pairs: 'musicbox', oxo: 'march', four: 'dropit', santa: 'festive'};
 const GRINCH_TRACK = {xmas: 'festive', easter: 'spring', halloween: 'spooky', party: 'party'};
 const music = (() => {
@@ -1728,7 +1741,8 @@ V.home = () => {
     ['oxo','❌','Noughts and crosses','Three in a row wins.'],
     ['four','🔴','Four in a row','Drop counters and line up four.'],
     ['pairs','🃏','Pairs','Turn over two cards and find the matches.'],
-    ['rps','✊','Rock paper scissors','Choose in secret, then reveal together.']];
+    ['rps','✊','Rock paper scissors','Choose in secret, then reveal together.'],
+    ['chomp','🍫','Poison chocolate','Take bites of the bar. Whoever is left with the poisoned square loses.']];
   const row = g => `<button class="game" data-act="open" data-g="${g[0]}"><div><b>${g[2]}</b><span>${g[3]}</span></div><i aria-hidden="true">${g[1]}</i></button>`;
   const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone;
   const install = standalone ? '' : deferred
@@ -2212,6 +2226,22 @@ V.pairs = () => {
   return page('Pairs', b, 'home', true);
 };
 
+/* Poison chocolate: the old game of Chomp. A bite takes one square plus everything above it and to its right.
+   The poisoned square is bottom left, so the player left with only that square has to eat it. */
+function chompNew(){ const hard = S.level === 'hard'; G.rows = hard ? 5 : 4; G.cols = hard ? 7 : 6; G.eaten = Array(G.rows * G.cols).fill(false); G.turn = 0; G.done = false; G.winner = -1; G.fresh = []; }
+const chompBite = pk => G.eaten.map((e, i) => !e && Math.floor(i / G.cols) <= Math.floor(pk / G.cols) && i % G.cols >= pk % G.cols ? i : -1).filter(i => i >= 0);
+V.chomp = () => {
+  const name = G.pair[G.turn], C = G.cols, poison = (G.rows - 1) * C, pk = view.pick, bite = pk == null ? [] : chompBite(pk), left = G.eaten.filter(e => !e).length;
+  let b;
+  if (G.done) b = `<div class="center"><p class="tag bad">${esc(G.pair[1 - G.winner])} ate the poison</p><p class="huge" aria-hidden="true"><span class="popnow">☠️</span></p><p class="big">${esc(G.pair[G.winner])} wins</p></div>` + duelBtns(1 - G.winner, 'chomp');
+  else b = `<p class="tag${left === 1 ? ' bad' : ''}">${left === 1 ? `${esc(name)} has to eat the poison` : `${esc(name)}, take a bite`}</p>` +
+    `<div class="choc" style="--c:${C}">${G.eaten.map((e, i) => e ? `<span class="cb gone${G.fresh.includes(i) ? ' new' : ''}"></span>`
+      : `<button class="cb${i === poison ? ' poison' : ''}${bite.includes(i) ? ' sel' : ''}" id="cb${i}" data-act="chompPick" data-i="${i}" aria-label="${i === poison ? 'The poisoned square' : `Row ${G.rows - Math.floor(i / C)}, column ${i % C + 1}`}${bite.includes(i) ? ', in this bite' : ''}">${i === poison ? '☠️' : ''}</button>`).join('')}</div>` +
+    `<button class="btn" data-act="chompEat" ${pk == null ? 'disabled' : ''}>${pk == null ? 'Tap a square to choose your bite' : pk === poison ? 'Eat the poison' : `Eat ${bite.length === 1 ? 'this square' : `these ${bite.length} squares`}`}</button>` +
+    `<p class="muted">A bite takes the square you tap, plus everything above it and to its right. Whoever eats the poisoned square loses.</p>`;
+  return page('Poison chocolate', b, 'home', true);
+};
+
 /* Rock paper scissors */
 const RPS = [['✊', 'Rock'], ['✋', 'Paper'], ['✌️', 'Scissors']];
 V.rps = () => {
@@ -2485,6 +2515,7 @@ function startGame(type, players){
   if (type === 'num') { G = {type, players, chooser: 0, g: 0, tried: [], secret: null, max: S.level === 'easy' ? 20 : 50, one: !!S.numOne}; return go('num', {ph: 'hand', pick: null}); }
   if (type === 'agent') { const hard = S.level === 'hard'; G = {type, players, chooser: 0, g: 0, tries: 0, cols: hard ? 5 : 4, rows: hard ? 6 : 5, cells: null, pos: null}; return go('agent', {ph: 'hand', pick: null}); }
   if (type === 'oxo' || type === 'four') { G = {type, pair: [players[0], players[1]], bench: players.slice(2)}; gridNew(); return go('grid', {}); }
+  if (type === 'chomp') { G = {type, pair: [players[0], players[1]], bench: players.slice(2)}; chompNew(); return go('chomp', {pick: null}); }
   if (type === 'rps') { G = {type, pair: [players[0], players[1]], bench: players.slice(2), target: S.level === 'easy' ? 3 : 5, sc: [0, 0], picks: []}; return go('rps', {ph: 'pick'}); }
   if (type === 'pairs') {
     const n = S.level === 'easy' ? 6 : 10, pick = shuffle(GIFTS).slice(0, n);
@@ -2775,7 +2806,20 @@ A.agOn = () => { G.g++; go('agent', {ph: 'guess', pick: null}); };
 A.agRound = () => { G.chooser = (G.chooser + 1) % G.players.length; G.cells = null; G.pos = null; go('agent', {ph: 'hand', pick: null}); };
 
 // two-player classics
+A.chompPick = el => { if (G.done) return; const i = +el.dataset.i; view.pick = view.pick === i ? null : i; G.fresh = []; render(); };
+A.chompEat = () => {
+  const pk = view.pick; if (G.done || pk == null) return;
+  const bite = chompBite(pk), poison = (G.rows - 1) * G.cols, o = fxCenter(document.getElementById('cb' + pk));
+  bite.forEach(i => { G.eaten[i] = true; }); G.fresh = bite; view.pick = null;
+  if (bite.includes(poison)) {
+    G.done = true; G.winner = 1 - G.turn; const n = G.pair[G.winner]; pts('chomp')[n] = (pts('chomp')[n] || 0) + 1; save();
+    render(); snd('lose'); buzz(); pulse(document.getElementById('app'), 'shake');
+    return setTimeout(() => { if (view.n === 'chomp' && G && G.done) cheer(['#7B4A2E', '#3F9B5A', '#FFD166', '#FFFFFF']); }, 700);
+  }
+  G.turn = 1 - G.turn; render(); snd('crunch'); fxConfetti(o, 14, ['#7B4A2E', '#5A3420', '#A8703F']);
+};
 A.duelAgain = () => {
+  if (G.type === 'chomp') { duelNext(1 - G.winner); chompNew(); return go('chomp', {pick: null}); }
   if (G.type === 'rps') { duelNext(G.sc[0] > G.sc[1] ? 1 : 0); G.sc = [0, 0]; G.picks = []; return go('rps', {ph: 'pick'}); }
   duelNext(G.winner < 0 ? -1 : 1 - G.winner); gridNew(); go('grid', {});
 };
