@@ -1089,6 +1089,436 @@ const CLUE2 = {
   'Sleepwalking':'You remember nothing in the morning','Blushing':'It happens when you are embarrassed'
 };
 
+// More words: six extra for each of the first 28 categories, and ten further categories. Each entry is [word, clue, imposter clue, second clue].
+const MORE_WORDS = {
+  'Animals': {
+    easy: [['Monkey','It swings through trees and loves bananas','An animal that climbs','It has a long tail and makes ooh-ooh noises'],
+      ['Zebra','It looks like a horse in black and white stripes','An animal from Africa','It lives in herds on the grassy plains'],
+      ['Kangaroo','It hops and carries its baby in a pouch','An animal from Australia','A boxer with big back feet and a strong tail']],
+    hard: [['Sloth','It hangs upside down and moves very slowly','An animal that lives in trees','It sleeps most of the day in the rainforest'],
+      ['Meerkat','It stands up on its back legs to keep watch','A small animal from Africa','It lives in a burrow with a big family in the desert'],
+      ['Orangutan','A big orange ape from the rainforest','A hairy animal','Its name means person of the forest']]
+  },
+  'In the garden': {
+    easy: [['Swing','You sit on it and go back and forth','Something to play on outside','It hangs from two ropes or chains'],
+      ['Hose','A long tube that sprays water','Something for watering','It coils up beside the outside tap'],
+      ['Sandpit','A box of sand to dig in','A place to play in the back yard','Toy diggers and trucks get buried in it']],
+    hard: [['Bird bath','A dish of water where sparrows splash','Something on a stand outside','It sits on a pedestal and needs topping up in summer'],
+      ['Garden gnome','A little statue with a pointy hat and a beard','An ornament on the lawn','He often holds a fishing rod'],
+      ['Hedge trimmer','A buzzing tool that cuts the bushes straight','A noisy outdoor tool','It has a long blade with teeth']]
+  },
+  'Food': {
+    easy: [['Sandwich','Two slices of bread with a filling','Something in a lunchbox','Cut into triangles or squares'],
+      ['Spaghetti','Long thin pasta you twirl on a fork','An Italian dinner','Served with meatballs or bolognese'],
+      ['Sausage','It sizzles on the barbecue','Something for a barbecue','Wrapped in bread with tomato sauce']],
+    hard: [['Fish and chips','A takeaway wrapped in paper, eaten by the sea','A Friday night dinner','Battered and deep fried, with a wedge of lemon'],
+      ['Mince pie','A small pastry with a meat filling','Something from the bakery','Eaten hot with tomato sauce at the rugby'],
+      ['Dumpling','A little parcel of dough that is steamed or fried','A food from Asia','Dipped in soy sauce and eaten with chopsticks']]
+  },
+  'Around the house': {
+    easy: [['Bed','You sleep in it at night','A piece of furniture','It has a mattress, sheets and a duvet'],
+      ['Door','You open it to go into a room','A part of a house','It has a handle and hinges'],
+      ['Clock','It tells you the time','Something on the wall','It has hands and goes tick tock']],
+    hard: [['Washing machine','It spins your dirty clothes clean','A laundry appliance','It has a round window and a noisy final spin'],
+      ['Doorbell','Visitors press it to say they have arrived','Something at the front of a house','It goes ding dong'],
+      ['Bookshelf','Where novels and stories are kept in rows','A piece of furniture','It can be tall, and it sags if you overfill it']]
+  },
+  'Sports and games': {
+    easy: [['Tennis','Hit a fuzzy yellow ball over a net with a racquet','A sport with a ball','Played at Wimbledon, with love as a score'],
+      ['Cricket','Bat, ball, wickets and a very long game','A summer sport','The bowler runs in and the batter hopes for a six'],
+      ['Running','Racing on foot as fast as you can','A sport without a ball','You do it round a track, in spikes']],
+    hard: [['Golf','Hit a tiny white ball into a hole with a club','A sport played on grass','It has eighteen holes, bunkers and a caddy'],
+      ['Gymnastics','Flips, cartwheels and balance beams','A sport that needs balance','Judges give scores for routines on the floor and bars'],
+      ['Table tennis','A small bat, a tiny light ball and a low net','An indoor game','Also called ping pong']]
+  },
+  'Christmas': {
+    easy: [['Elf','Santa\'s little helper who makes the toys','Someone from a festive story','Small, with pointy ears and a green hat'],
+      ['Sleigh','Santa rides in it across the sky','Something that flies on one night a year','It is pulled by reindeer and full of presents'],
+      ['Bauble','A shiny ball that hangs on the tree','A decoration','It can smash if it falls off the branch']],
+    hard: [['Christmas pudding','A dark fruity dessert, sometimes set on fire','A festive dessert','A coin was once hidden inside it for luck'],
+      ['Carol singers','A group at your door with festive songs','People you might see in December','They perform Silent Night by candlelight'],
+      ['Wrapping paper','You tear it off to get to the present','Something you buy in December','It comes on a roll and needs sticky tape']]
+  },
+  'Places': {
+    easy: [['Park','Grass, trees and a place to kick a ball','A place to go outside','It has paths, benches and ducks on the pond'],
+      ['Swimming pool','You do lengths and jump off the diving board','A place to get wet','It smells of chlorine and has lanes'],
+      ['Farm','Paddocks, animals and a big barn','A place in the country','Where milk, wool and eggs come from']],
+    hard: [['Hospital','Doctors, nurses and wards','A place that helps people','You might arrive in an ambulance'],
+      ['Cinema','A giant screen, a dark room and tip-up seats','A place for a night out','You buy a ticket and a choc-top'],
+      ['Train station','Platforms, tracks and a timetable board','A place where trips begin','You wait there behind the yellow line']]
+  },
+  'Jobs': {
+    easy: [['Police officer','Wears a blue uniform and keeps people safe','Someone who helps in an emergency','Drives a car with flashing lights and a siren'],
+      ['Nurse','Looks after patients in hospital','Someone who helps people','Takes your temperature and gives injections'],
+      ['Builder','Makes houses with a hammer and nails','Someone who works outdoors','Wears a hard hat and a tool belt']],
+    hard: [['Plumber','Fixes pipes, taps and leaks','A tradesperson','You call one when the toilet is blocked'],
+      ['Journalist','Writes the news stories','Someone who works with words','Asks questions and holds a microphone'],
+      ['Hairdresser','Cuts and styles in a salon','Someone you make an appointment with','Works with scissors, a comb and a mirror']]
+  },
+  'At the beach': {
+    easy: [['Beach umbrella','A big shade you push into the sand','Something for a sunny day','It blows away down the shore if the wind gets up'],
+      ['Waves','They roll in and crash on the shore','Something the sea does','Surfers ride them'],
+      ['Ice block','A frozen treat on a stick for a hot day','A summer treat','It drips down your hand if you are slow']],
+    hard: [['Sand dune','A soft hill behind the shore, held together by grass','Part of the coast','You can slide or roll down it'],
+      ['Sunburn','Red, sore skin from too long outside','Something you get in summer','It peels a few days later'],
+      ['Snorkel','A tube that lets you breathe with your face in the water','Something for swimming','Worn with a mask and flippers']]
+  },
+  'At school': {
+    easy: [['Ruler','You measure and draw straight lines with it','Something on a school desk','It has centimetres marked along it'],
+      ['Scissors','You cut paper with them','Something used for art','They have two blades and two finger holes'],
+      ['Glue stick','You twist it up and rub it on paper','Something in a pencil case','It makes things stay together']],
+    hard: [['School camp','A few nights away with your whole class','Something that happens once a year','Kayaking, abseiling and burnt sausages'],
+      ['Library book','You borrow it and must bring it back on time','Something you carry home','It has a barcode and a due date'],
+      ['Spelling test','Ten words to write down correctly','Something that happens in class','You practise the list the night before']]
+  },
+  'Getting around': {
+    easy: [['Car','Four wheels, and your family drives it','Something on the road','It has a boot, a bonnet and seatbelts'],
+      ['Truck','A big vehicle that carries heavy loads','Something on the road','It has a cab at the front and a long trailer'],
+      ['Roller skates','Boots with wheels on the bottom','Something with wheels','You wear knee pads and glide along']],
+    hard: [['Taxi','You pay the driver to take you somewhere','A car you ride in','It has a light on the roof and a meter running'],
+      ['Kayak','A narrow boat you paddle sitting down','Something on the water','Its paddle has a blade at both ends'],
+      ['Cable car','It carries people up a hill on a wire','A way to get up high','Wellington has a famous red one']]
+  },
+  'Clothes': {
+    easy: [['Shoes','They go on your feet and have laces','Something that comes in pairs','You wipe them on the mat'],
+      ['Scarf','You wrap it round your neck in winter','Something for cold days','Long, woolly and sometimes striped'],
+      ['Gloves','They keep your hands warm','Something that comes in pairs','Each one has five fingers']],
+    hard: [['School uniform','Everyone in your class wears the same one','Clothes for weekdays','It might include a blazer and a badge'],
+      ['Sunglasses','They shade your eyes on a bright day','Something you wear outside','Dark lenses that make you look cool'],
+      ['Belt','It holds your trousers up','Something around your middle','It has a buckle and holes']]
+  },
+  'Weather': {
+    easy: [['Rain','Water falling from the clouds','A kind of weather','You need an umbrella for it'],
+      ['Cloud','White and fluffy, floating in the sky','Something in the sky','It can look like a sheep or a dragon'],
+      ['Storm','Wild wind, a heavy downpour and dark skies','A kind of weather','It can knock over trees and cut the power']],
+    hard: [['Drought','When it has not rained for a very long time','A weather problem','The grass turns brown and farmers worry'],
+      ['Heatwave','Several days in a row that are far too hot','A kind of weather','Everyone heads for the beach or a fan'],
+      ['Southerly','A cold wind that blows up from Antarctica','A kind of wind','It makes Wellington and Christchurch shiver']]
+  },
+  'Space': {
+    easy: [['Earth','The planet we live on','A planet','Blue and green, with one moon'],
+      ['Planet','A big round world that circles a star','Something in space','There are eight of them around our sun'],
+      ['Spaceship','Astronauts travel in it','Something that flies very high','It has a hatch, a control panel and no gravity inside']],
+    hard: [['Mars','The red planet','A planet','Rovers drive around on it looking for signs of life'],
+      ['Space station','A home in orbit where astronauts live and work','Something in orbit','It circles the Earth about sixteen times a day'],
+      ['Meteor','A streak of light from a rock burning up','Something seen on a dark night','People call it a shooting star']]
+  },
+  'Under the sea': {
+    easy: [['Seal','A sleek animal that barks and basks on the rocks','A sea animal','It claps its flippers and can balance a ball on its nose'],
+      ['Pearl','A shiny white ball found inside an oyster','Something precious from the sea','It is made into necklaces'],
+      ['Anchor','A heavy hook that stops a ship drifting','Something from a boat','It is dropped to the sea floor on a chain']],
+    hard: [['Squid','Ten arms, and it squirts ink','A sea creature with no bones','Fried in rings, it is called calamari'],
+      ['Treasure chest','A wooden box full of gold coins','Something a diver might find','Pirates buried it and marked the spot with an X'],
+      ['Sea urchin','A spiky ball that clings to rocks','A small sea creature','In New Zealand it is called kina']]
+  },
+  'Music': {
+    easy: [['Xylophone','You hit its coloured bars with little hammers','An instrument','Each bar plays a different note, from long to short'],
+      ['Flute','A silver tube you blow across','An instrument','You hold it out sideways'],
+      ['Tambourine','You shake it and tap it, and it jingles','An instrument','A round frame with little metal discs']],
+    hard: [['Harp','Tall, with lots of strings you pluck','A string instrument','Angels are often shown playing one'],
+      ['Microphone','You sing into it to be heard','Something a performer holds','It can squeal if it gets too close to the speaker'],
+      ['Band','A group that plays songs together','A group of performers','It has a drummer, a guitarist and a singer']]
+  },
+  'The body': {
+    easy: [['Eyes','You see with them','A part of your face','They blink and come in blue, brown or green'],
+      ['Tongue','You taste with it','Something in your mouth','You poke it out to be cheeky'],
+      ['Toes','Ten of them at the end of your feet','A part of your foot','You wiggle them in the sand']],
+    hard: [['Brain','It does your thinking','Something inside you','It sits in your skull and never switches off'],
+      ['Lungs','They fill with air when you breathe in','Something inside you','You have two, behind your ribs'],
+      ['Ankle','It joins your foot to your leg','A part of your leg','You can twist or sprain it']]
+  },
+  'Toys and games': {
+    easy: [['Doll','A toy person you can dress up','A toy for pretending','It might have a pram and a little house'],
+      ['Skipping rope','You jump over it as it swings round','A toy for outside','It has a handle at each end'],
+      ['Toy train','It runs round a little track','A toy with wheels','It has carriages that hook together']],
+    hard: [['Trading cards','You collect them and swap doubles','Something you collect','They come in packets, and some are rare and shiny'],
+      ['Water pistol','You fill it up and squirt your friends','A toy for summer','Pull the trigger and someone gets soaked'],
+      ['Frisbee','A flat disc you throw and catch','A toy for the park','It glides, and dogs love chasing it']]
+  },
+  'On the farm': {
+    easy: [['Duck','It quacks and waddles to the pond','A farm bird','It has webbed feet and a flat bill'],
+      ['Goat','It has horns and a little beard','A farm animal','It will eat almost anything'],
+      ['Barn','A big building where hay and animals are kept','A farm building','Often painted red, with huge doors']],
+    hard: [['Gate','You must shut it behind you','Something around a paddock','It swings on hinges and has a chain or latch'],
+      ['Lamb','A baby sheep born in spring','A young animal','It wags its tail while it drinks from a bottle'],
+      ['Rooster','He crows at sunrise','A noisy farm bird','He has a red comb and struts about the yard']]
+  },
+  'In the kitchen': {
+    easy: [['Fork','It has prongs for picking up food','Something in the cutlery drawer','It sits on the left of the plate'],
+      ['Knife','It cuts your food','Something in the cutlery drawer','It can be sharp, so be careful'],
+      ['Bowl','You eat cereal or soup from it','Something on the table','Round and deep']],
+    hard: [['Frying pan','Flat, with a long handle, for cooking eggs and bacon','Something on the stove','You flip pancakes in it'],
+      ['Cheese grater','You rub food on it to shred it','A kitchen tool','It has lots of tiny sharp holes'],
+      ['Chopping board','You cut vegetables on it','Something on the bench','Made of wood or plastic, and covered in knife marks']]
+  },
+  'Fairy tales': {
+    easy: [['Knight','He wears armour and rides into battle','Someone in a storybook','He carries a sword and a shield'],
+      ['Frog','Kiss it and it may turn into a prince','A storybook creature','It sits on a lily pad and says ribbit'],
+      ['Crown','A golden ring worn on a king\'s head','Something royal','It is covered in jewels']],
+    hard: [['Genie','He lives in a lamp and grants three wishes','Someone magical','Rub the lamp and he appears in a puff of smoke'],
+      ['Magic carpet','A flying rug','A way to travel in a story','You sit on it cross-legged and soar over the city'],
+      ['Poisoned apple','The wicked queen gave it to Snow White','Something from a fairy tale','One bite sent her into a deep sleep']]
+  },
+  'New Zealand': {
+    easy: [['Tūī','A dark bird with a white tuft at its throat','A bird','It sings, clicks and copies other sounds'],
+      ['Rotorua','A city with bubbling mud and a smell of rotten eggs','A place in the North Island','It is famous for geysers and hot pools'],
+      ['Buzzy Bee','A red and yellow wooden pull-along toy','A famous toy','Its wings spin and it clacks as it rolls']],
+    hard: [['Waka','A long carved canoe','A way to travel on water','It is paddled by many people in time'],
+      ['Kauri','A giant native tree','A tree','Tāne Mahuta is the most famous one'],
+      ['Milford Sound','A fiord with steep cliffs and waterfalls','A place in the South Island','Boats cruise past Mitre Peak there']]
+  },
+  'Birthday party': {
+    easy: [['Birthday card','You write a message inside and put it in an envelope','Something you are given','It might have a badge with your age on the front'],
+      ['Streamers','Long paper ribbons hung across the room','A party decoration','They twist and come in lots of colours'],
+      ['Wish','You make one when you blow out the candles','Something secret','If you tell anyone, it will not come true']],
+    hard: [['Bouncy castle','A giant blow-up thing to jump around in','Something for jumping','You take your shoes off before you get on'],
+      ['Magician','Pulls a rabbit out of a hat','Someone who performs','Says abracadabra and waves a wand'],
+      ['Treasure hunt','Follow the clues to find the prize','A party game','Each clue leads you to the next hiding place']]
+  },
+  'Camping': {
+    easy: [['Picnic','Lunch on a rug outdoors','A meal outside','You pack a basket and hope the ants stay away'],
+      ['Map','A drawing that shows you where to go','Something for finding your way','You unfold it, and it never folds back the same'],
+      ['Hammock','A hanging bed tied between two trees','Somewhere to rest outdoors','It swings, and it is tricky to climb into']],
+    hard: [['Billy','A metal pot for boiling water on the fire','Something for cooking outdoors','You make tea in it and it goes black underneath'],
+      ['Mosquito','A whining insect that bites at night','A camping pest','You hear it near your ear just as you fall asleep'],
+      ['Lantern','A light that hangs in the tent','Something with batteries','It has a handle on top and lights up everyone\'s faces']]
+  },
+  'Creepy crawlies': {
+    easy: [['Fly','It buzzes round your food','An insect','You swat it, and it always gets away'],
+      ['Grasshopper','A green insect that jumps a long way','A jumping insect','It chirps by rubbing its legs'],
+      ['Slug','Like a snail with no shell','A slimy creature','It eats your lettuces at night']],
+    hard: [['Moth','It flutters round the light at night','A flying insect','Like a dull butterfly that comes out after dark'],
+      ['Earwig','A brown insect with pincers at its tail','A small crawling creature','It hides in damp places and under flowerpots'],
+      ['Stick insect','It looks exactly like a twig','A creature that is hard to spot','It sways like a branch in the breeze']]
+  },
+  'Dinosaurs and prehistoric': {
+    easy: [['Bones','What is left of a dinosaur after millions of years','Something dug out of the ground','A museum wires them together into a skeleton'],
+      ['Lava','Hot melted rock that flows from a volcano','Something very hot','It glows orange and cools into black stone'],
+      ['Swamp','Wet, muddy land where big dinosaurs waded','A wet place','It is full of reeds, and you would sink to your knees']],
+    hard: [['Velociraptor','A fast, clever hunter with a curved claw','A meat-eating dinosaur','It was about the size of a turkey and hunted in packs'],
+      ['Sabre-toothed tiger','A big cat with two enormous fangs','An extinct animal','It lived in the Ice Age and hunted mammoths'],
+      ['Diplodocus','A giant with a very long neck and tail','A plant-eating dinosaur','One of the longest animals ever to walk the Earth']]
+  },
+  'Sweet treats and drinks': {
+    easy: [['Cupcake','A little sponge in a paper case with icing','A sweet treat','It might have sprinkles and one candle'],
+      ['Donut','A ring of sweet dough with a hole in the middle','A sweet treat','Glazed, or dusted in cinnamon sugar'],
+      ['Juice','Squeezed from fruit and poured into a glass','A drink','Orange or apple, in a box with a straw']],
+    hard: [['Bubble tea','A milky drink with chewy balls at the bottom','A drink','You need an extra wide straw for it'],
+      ['Toffee apple','A piece of fruit on a stick, coated in hard red sugar','A treat from the show','It is sticky and cracks when you bite it'],
+      ['Chocolate fish','A pink marshmallow treat shaped like a sea creature','A Kiwi sweet','It is given as a small reward for a job well done']]
+  },
+  'Feelings and actions': {
+    easy: [['Crying','Tears run down your face','Something people do when sad','You need a tissue afterwards'],
+      ['Jumping','Pushing off the ground with both feet','A way of moving','You do it on a trampoline or over a puddle'],
+      ['Clapping','Hitting your hands together to say well done','A way to make a sound','An audience does it at the end of a show']],
+    hard: [['Snoring','A rumbling noise someone makes while asleep','Something that happens at night','It keeps everyone else in the tent awake'],
+      ['Winking','Closing one eye on purpose','Something you do with your face','It can mean you are only joking'],
+      ['Shivering','Shaking because you are cold','Something your body does','Your teeth chatter at the same time']]
+  },
+  'Birds': {
+    easy: [['Owl','It hoots at night and can turn its head right round','A bird that hunts','It has big round eyes and catches mice'],
+      ['Parrot','A colourful bird that can copy what you say','A pet bird','Pirates carry one on their shoulder'],
+      ['Swan','A big white bird with a long curved neck','A bird on the water','The ugly duckling grew up to be one'],
+      ['Eagle','A huge bird of prey with sharp talons','A big bird','It soars high and spots a rabbit from far away'],
+      ['Flamingo','A pink bird that stands on one leg','A bird with long legs','It gets its colour from the shrimp it eats'],
+      ['Pigeon','A grey bird that struts about in town squares','A bird in the city','It once carried messages for people'],
+      ['Peacock','It fans out a huge tail of green and blue feathers','A showy bird','Its tail has spots that look like eyes'],
+      ['Sparrow','A small brown bird that hops around café tables','A common little bird','It nests under the eaves and chirps all day'],
+      ['Ostrich','The biggest bird of all, and it cannot fly','A bird from Africa','It runs very fast and lays an enormous egg']],
+    hard: [['Fantail','A small bird that flits about and spreads its feathers','A New Zealand bird','Its Māori name is pīwakawaka'],
+      ['Kererū','A fat native pigeon with a green head and white chest','A New Zealand bird','Its wings make a loud whoosh as it flies'],
+      ['Hummingbird','A tiny bird that hovers while it sips nectar','A very small bird','Its wings beat so fast they blur'],
+      ['Woodpecker','It hammers holes in tree trunks with its beak','A bird in the forest','You hear its rat-a-tat before you see it'],
+      ['Kingfisher','A bright blue bird that dives for its dinner','A bird by the river','Its Māori name is kōtare'],
+      ['Toucan','A rainforest bird with an enormous colourful beak','A tropical bird','Its bill is nearly as long as its body'],
+      ['Vulture','A bald bird that circles above and eats what is already dead','A bird of the desert','It waits for other animals to finish their meal'],
+      ['Morepork','New Zealand\'s little native owl','A bird of the night','It is named after the sound of its call, and is also called ruru'],
+      ['Kākāpō','A fat green parrot that cannot fly and comes out at night','A rare New Zealand bird','Every one of them has a name, and rangers count them']]
+  },
+  'Fruit and vegetables': {
+    easy: [['Apple','Red or green and crunchy, and it grows on a tree','A fruit','One a day keeps the doctor away'],
+      ['Strawberry','A red fruit with seeds on the outside','A summer fruit','You pick your own and eat it with cream'],
+      ['Orange','Round, juicy and the same name as its colour','A fruit','You peel it and pull it into segments'],
+      ['Potato','It grows underground and becomes chips','A vegetable','Mashed, roasted or baked in its jacket'],
+      ['Tomato','Red and round, and it goes in sauce','Something in a salad','It is really a fruit, though we treat it as a vegetable'],
+      ['Peas','Small green balls that grow in a pod','A vegetable','They roll off your fork'],
+      ['Grapes','Small round fruit that grow in a bunch','A fruit','Dried, they become raisins'],
+      ['Watermelon','Huge and green outside, red inside with black seeds','A summer fruit','You eat it in big dripping slices'],
+      ['Corn','Yellow kernels on a cob','A vegetable','You eat it with butter, holding both ends']],
+    hard: [['Broccoli','It looks like a little green tree','A green vegetable','Children are always told to eat it up'],
+      ['Pumpkin','Big and orange, and carved at Halloween','A vegetable','It makes a good soup, and it was Cinderella\'s coach'],
+      ['Pineapple','Spiky outside, yellow and sweet inside','A tropical fruit','Some people put it on pizza, and some people object'],
+      ['Kūmara','A sweet potato grown in New Zealand','A root vegetable','It is roasted, or cooked in a hāngī'],
+      ['Mushroom','It grows in the dark and looks like a little umbrella','Something that grows in damp places','It is a fungus, not a plant'],
+      ['Cucumber','Long, green and mostly water','Something in a salad','Sliced thin in sandwiches, or pickled into gherkins'],
+      ['Lemon','Yellow and so sour it makes you pull a face','A citrus fruit','Squeeze it on fish or into a drink'],
+      ['Onion','It has layers and makes you cry when you chop it','A vegetable','Fried, it smells like a sausage sizzle'],
+      ['Beetroot','A dark purple vegetable that stains everything','A root vegetable','A slice of it goes in a Kiwi burger']]
+  },
+  'Pets': {
+    easy: [['Dog','It barks, wags its tail and fetches a ball','A pet','It needs a walk every day'],
+      ['Cat','It purrs, meows and chases mice','A pet','It sleeps in sunny spots and lands on its feet'],
+      ['Goldfish','An orange swimmer in a bowl','A pet that lives in water','You sprinkle flakes on top to feed it'],
+      ['Rabbit','Long ears, a fluffy tail and it hops','A furry pet','It nibbles carrots and thumps its back feet'],
+      ['Guinea pig','A small round furry pet that squeaks','A furry pet','It has no tail and loves a bit of lettuce'],
+      ['Budgie','A small green or blue bird in a cage','A pet bird','It chirps and looks at itself in a little mirror'],
+      ['Hamster','A tiny furry pet that runs in a wheel','A small pet','It stuffs food in its cheeks'],
+      ['Kitten','A baby cat','A young animal','It chases wool and pounces on your toes'],
+      ['Pony','A small horse for children to ride','An animal you can ride','It lives in a paddock and loves an apple']],
+    hard: [['Tortoise','A slow pet with a hard shell that can live a hundred years','A pet reptile','It won the race against the hare'],
+      ['Dog lead','You clip it to a collar for a walk','Something you hold','It stops your pet running off down the road'],
+      ['Fish tank','A glass box of water with a filter and a little castle','A home for pets','It needs cleaning when the glass goes green'],
+      ['Kennel','A little wooden house in the back yard','A home for a pet','The dog sleeps in it'],
+      ['Cockatoo','A big white parrot with a yellow crest','A noisy pet bird','It raises its crest when it is excited'],
+      ['Axolotl','A pink water creature with feathery gills and a smile','An unusual pet','It can regrow a leg, and it never really grows up'],
+      ['Litter tray','Where an indoor cat goes to the toilet','Something that needs cleaning out','It is filled with little grey stones'],
+      ['Collar','It goes round a pet\'s neck','Something a pet wears','It has a name tag and maybe a bell'],
+      ['Scratching post','A cat sharpens its claws on it','Something for a pet','It saves the couch from being shredded']]
+  },
+  'Tools and the shed': {
+    easy: [['Hammer','You bang in nails with it','A tool','It has a heavy metal head and a claw on the back'],
+      ['Saw','It has teeth and cuts wood','A tool','You push and pull it back and forth'],
+      ['Ladder','You climb it to reach high places','Something in the garage','It has rungs'],
+      ['Paintbrush','You dip it in the tin and spread colour on the wall','Something for decorating','It has bristles, and you wash it afterwards'],
+      ['Spade','You dig holes with it','A garden tool','It has a long handle and a flat blade'],
+      ['Nail','A thin metal spike you hammer in','Something small and sharp','It holds two pieces of wood together'],
+      ['Rope','Thick, twisted and good for tying things','Something for tying','You use it for a tug of war'],
+      ['Bucket','You carry water in it','Something with a handle','It can have a hole in it, dear Liza'],
+      ['Rake','You gather up the autumn leaves with it','A garden tool','It has a long handle and a row of teeth']],
+    hard: [['Screwdriver','You turn it to tighten things','A tool','Its tip is flat or shaped like a cross'],
+      ['Drill','It spins and makes holes','A power tool','It whirrs loudly and makes dust'],
+      ['Spanner','It grips and turns nuts and bolts','A tool','It comes in a set of sizes'],
+      ['Tape measure','It pulls out to show how long something is','Something a builder carries','It snaps back into its case'],
+      ['Sandpaper','Rough sheets that make wood smooth','Something for finishing a job','It comes in coarse and fine'],
+      ['Workbench','A sturdy table where you fix and build','Something in the garage','It has a vice on the edge'],
+      ['Spirit level','A bubble shows whether something is straight','A builder\'s tool','You rest it on a shelf to check it is not sloping'],
+      ['Pliers','They grip, bend and cut wire','A hand tool','They look like metal jaws with two handles'],
+      ['Extension cord','A long lead so power reaches the far end of the garden','Something you plug in','It is orange and always tangled']]
+  },
+  'In the bathroom': {
+    easy: [['Bath','You fill it with warm water and climb in','Something you wash in','It has a plug and two taps'],
+      ['Shower','Water sprays down on you from above','Something you wash in','You sing in it'],
+      ['Soap','You rub it on your hands to get them clean','Something for washing','It is slippery and makes bubbles'],
+      ['Toilet','You sit on it and flush','Something in the smallest room','It has a seat, a lid and a cistern'],
+      ['Mirror','You see yourself in it','Something on the wall','It steams up after a hot shower'],
+      ['Toothpaste','You squeeze it onto your brush','Something minty','It comes in a tube and makes foam'],
+      ['Hairbrush','You pull it through tangles','Something used every morning','It collects loose strands in its bristles'],
+      ['Rubber duck','A yellow toy that floats in the tub','A toy for bath time','It squeaks when you squeeze it'],
+      ['Shampoo','You wash your hair with it','Something in a bottle','It stings if it gets in your eyes']],
+    hard: [['Towel rail','Where you hang things up to dry','Something on the wall','A heated one is lovely in winter'],
+      ['Plughole','Where the water spirals away','Part of a sink','It gets blocked with hair'],
+      ['Bathroom scales','You stand on them to see how heavy you are','Something on the floor','The number wobbles before it settles'],
+      ['Dental floss','A thin thread for cleaning between your teeth','Something the dentist recommends','It comes on a little reel in a plastic box'],
+      ['Sponge','Soft and full of holes, and it soaks up water','Something for washing','A natural one comes from the sea'],
+      ['Razor','Used with foam to remove stubble','Something sharp','Grown-ups use it at the mirror in the morning'],
+      ['Cotton bud','A tiny stick with fluff on each end','Something small in a cabinet','You should not poke it in your ear'],
+      ['Extractor fan','It hums and clears the steam','Something on the ceiling','It comes on with the light switch'],
+      ['Toilet roll','Soft paper on a cardboard tube','Something that runs out','People argue about which way round it hangs']]
+  },
+  'Around the world': {
+    easy: [['Pyramid','A huge pointed tomb in the Egyptian desert','A very old building','Pharaohs were buried inside'],
+      ['Eiffel Tower','A tall iron landmark in Paris','A famous building in Europe','You can climb its stairs for a view over the French capital'],
+      ['Australia','The big country across the Tasman, with kangaroos','A country','It has the Outback, Uluru and a harbour bridge'],
+      ['Desert','Hot, dry and covered in sand','A kind of place','Camels cross it, and it hardly ever rains'],
+      ['Jungle','Thick, steamy forest full of monkeys and vines','A kind of place','Explorers hack through it with a big knife'],
+      ['Igloo','A round house built from blocks of snow','A kind of home','You crawl in through a low tunnel'],
+      ['North Pole','The very top of the world','A very cold place','Santa is said to live there'],
+      ['Flag','A piece of cloth with a country\'s colours','Something that flies on a pole','Ours has the Union Jack and four red stars'],
+      ['Passport','A little book you need to travel overseas','Something you pack for a trip','It has your photo and gets stamped']],
+    hard: [['Great Wall of China','A barrier of stone thousands of kilometres long','A famous landmark in Asia','It was built to keep invaders out'],
+      ['Statue of Liberty','A green lady holding a torch in New York harbour','A famous landmark in America','She was a gift from France'],
+      ['Antarctica','The frozen continent at the bottom of the world','A very cold place','Scott Base is there, and no one lives there for good'],
+      ['Amazon','The biggest rainforest, and a giant river','A place in South America','It is home to piranhas, jaguars and anacondas'],
+      ['Big Ben','The famous clock tower in London','A famous landmark in Europe','Its bongs ring in the New Year on TV'],
+      ['Colosseum','A ruined arena where gladiators fought','A very old building','It stands in the middle of Rome'],
+      ['Mount Everest','The highest peak in the world','A place for climbers','Sir Edmund Hillary and Tenzing Norgay reached the top first'],
+      ['Equator','An imaginary line round the middle of the Earth','Something on a globe','It is hot there all year round'],
+      ['Taj Mahal','A white marble palace built for a queen in India','A famous building in Asia','It has a big dome and a long pool in front']]
+  },
+  'Hobbies and crafts': {
+    easy: [['Painting','Making a picture with a brush and colours','Something arty','You wear an old shirt and use an easel'],
+      ['Drawing','Making a picture with a pencil','Something arty','You sketch, shade and rub out'],
+      ['Reading','Looking at words and following a story','A quiet thing to do','You do it with a torch under the covers'],
+      ['Baking','Mixing flour, eggs and sugar and using the oven','Something done in the kitchen','You get to lick the bowl'],
+      ['Fishing','Waiting with a rod and a hook','Something done by the water','You need bait and a lot of patience'],
+      ['Gardening','Planting, weeding and watering','Something done outside','You get soil under your fingernails'],
+      ['Knitting','Making a jumper with two needles and wool','Something done with your hands','It goes click click, and Nana is good at it'],
+      ['Colouring in','Filling a picture with felt pens or crayons','Something arty','You try to stay inside the lines'],
+      ['Play dough','Soft, squishy stuff you roll and shape','Something to make things with','It dries out if you leave the lid off']],
+    hard: [['Origami','Folding paper into shapes without cutting','A craft from Japan','The crane is the most famous thing to make'],
+      ['Pottery','Shaping wet clay on a spinning wheel','A messy craft','It is baked hard in a kiln'],
+      ['Photography','Taking pictures with a camera','A hobby with equipment','You think about light, focus and framing'],
+      ['Sewing','Joining fabric with a needle and thread','Something done with your hands','You might use a machine with a foot pedal'],
+      ['Stamp collecting','Saving the little pictures from envelopes in an album','A quiet hobby','You soak them off and use tweezers'],
+      ['Scrapbooking','Sticking photos and keepsakes into a decorated album','A way to keep memories','It uses fancy paper, stickers and glue'],
+      ['Woodwork','Making things with timber, a saw and a chisel','A craft with tools','You measure twice and cut once'],
+      ['Birdwatching','Sitting quietly with binoculars and a notebook','An outdoor hobby','You tick off each species you spot'],
+      ['Juggling','Keeping three balls in the air at once','A skill that takes practice','Clowns do it, sometimes with clubs or flaming torches']]
+  },
+  'Technology and gadgets': {
+    easy: [['Phone','You call and message people on it','Something with a screen','It lives in a pocket and rings'],
+      ['Computer','It has a screen and a keyboard','Something on a desk','You type on it and use a mouse'],
+      ['Camera','It takes photos','Something you point at people','It goes click and may flash'],
+      ['Headphones','You wear them over your ears to listen','Something you wear on your head','They let you hear music without bothering anyone'],
+      ['Robot','A machine that can move and do jobs','Something from a science fiction story','It beeps and walks stiffly'],
+      ['Tablet','A flat screen you tap and swipe','Something with a screen','Bigger than a phone, with no keyboard'],
+      ['Battery','It stores power for toys and torches','Something small inside a gadget','It goes flat, and comes in AA and AAA'],
+      ['Light bulb','It glows when you flick the switch','Something made of glass','In cartoons, one appears above your head for an idea'],
+      ['Radio','It plays music and news through a speaker','Something you listen to','You tune it to find a station']],
+    hard: [['Drone','A small flying machine with four propellers','Something that flies','It carries a camera and is steered from the ground'],
+      ['Smartwatch','It tells the time and counts your steps','Something you wear on your wrist','It buzzes when a message arrives'],
+      ['Keyboard','Rows of letters you tap to type','Part of a computer','QWERTY is its top row'],
+      ['Printer','It puts words and pictures onto paper','Something in an office','It jams, and runs out of ink at the worst moment'],
+      ['Wi-Fi','It gets you on the internet without a cable','Something invisible','Everyone asks for its password'],
+      ['Charger','You plug it in to fill up a flat battery','Something with a cable','Everyone in the house keeps borrowing it'],
+      ['Game controller','You hold it in both hands to play','Something with buttons','It has thumbsticks and it rumbles'],
+      ['Satnav','It tells the driver where to turn','Something in a car','It announces that it is recalculating when you go wrong'],
+      ['Electric car','It runs on a battery, not petrol','Something on the road','You plug it in overnight, and it is very quiet']]
+  },
+  'Spooky things': {
+    easy: [['Ghost','A white floaty thing that says boo','Something spooky','It drifts through walls'],
+      ['Bat','It hangs upside down and flies at night','A creature of the night','It finds its way by squeaking'],
+      ['Vampire','He has fangs and sleeps in a coffin','Someone spooky','He cannot stand garlic or sunlight'],
+      ['Monster','A big scary creature under the bed','Something from a scary story','It might have claws, fur and too many eyes'],
+      ['Mummy','Wrapped in bandages, from an Egyptian tomb','Someone spooky','It walks with its arms stretched out'],
+      ['Zombie','It shuffles along groaning with its arms out','Someone from a scary film','It is one of the walking dead'],
+      ['Haunted house','A creaky old home full of things that go bump','A spooky place','Its doors slam and candles flicker by themselves'],
+      ['Cobweb','Dusty threads in the corner of the ceiling','Something in an old building','A spider made it and then moved out'],
+      ['Trick or treat','Knocking on doors in costume for lollies','Something done in October','You carry a bucket and say the words at each door']],
+    hard: [['Werewolf','A person who turns hairy and howls at the full moon','A creature of the night','Only silver is said to stop it'],
+      ['Graveyard','Rows of headstones behind a church','A spooky place','It is quiet, misty and full of old names'],
+      ['Cauldron','A big black pot that bubbles over a fire','Something a witch owns','Eye of newt and toe of frog go into it'],
+      ['Coffin','A long wooden box with a lid','Something from a scary film','A vampire sleeps in one'],
+      ['Black cat','It brings bad luck if it crosses your path','A spooky animal','It rides on a broomstick'],
+      ['Broomstick','A witch flies on it','Something for flying','It doubles as something to sweep the floor'],
+      ['Poltergeist','A noisy spirit that throws things around','Something you cannot see','Its name is German for a rattling ghost'],
+      ['Skull','The bony part of a head, with empty eye sockets','Something from a skeleton','Pirates put it on their flag above crossed bones'],
+      ['Costume','Dressing up as something scary for a night','Something you wear once a year','It might be a sheet with two holes cut in it']]
+  },
+  'At the fair': {
+    easy: [['Ferris wheel','A giant circle of seats that lifts you up high','A ride at the show','It stops at the top so you can see for miles'],
+      ['Merry-go-round','Painted horses that circle and bob up and down','A gentle ride','It plays organ music as it turns'],
+      ['Clown','Red nose, big shoes and a silly wig','Someone at the circus','Squirts water from a flower'],
+      ['Dodgems','Little cars that bump into each other','A ride at the show','Sparks crackle on the ceiling as you drive'],
+      ['Roller coaster','A fast ride of climbs, drops and loops','A ride that makes you scream','Your tummy flips on the big drop'],
+      ['Hot dog','A sausage on a stick, dipped in batter','Food at the show','You squeeze tomato sauce along it'],
+      ['Face painting','Someone turns you into a tiger with a brush','Something you queue for','It washes off in the bath'],
+      ['Lucky dip','You reach into a barrel of sawdust for a prize','A game of chance','You never know what you will pull out'],
+      ['Ticket','You hand it over to go on a ride','Something you buy at the gate','It is torn in half or stamped']],
+    hard: [['Tightrope','A high wire to walk along','Something at the circus','You hold a long pole for balance'],
+      ['Trapeze','A swing high above the ring','Something at the circus','Performers let go and catch each other in mid-air'],
+      ['Ringmaster','Wears a top hat and red coat and announces the acts','Someone at the circus','Cracks a whip and shouts roll up, roll up'],
+      ['Ghost train','A dark ride where things jump out at you','A spooky ride','Its doors bang open and cobwebs brush your face'],
+      ['Coconut shy','You throw balls to knock a hairy nut off its stand','A game at the show','Three balls for a dollar, and it is harder than it looks'],
+      ['Acrobat','Flips, tumbles and stands on other people\'s shoulders','Someone who performs','Bends and balances in a sparkly costume'],
+      ['Stilts','Long poles that make you very tall','Something a performer wears','You walk above the crowd on them'],
+      ['Fortune teller','Reads your palm and looks into a crystal ball','Someone in a tent','Says you will meet a tall dark stranger'],
+      ['Hall of mirrors','A room where you look tall, short, fat and wobbly','A walk-through attraction','Curved glass bends your reflection']]
+  }
+};
+Object.keys(MORE_WORDS).forEach(c => { const t = WORDS[c] || (WORDS[c] = {easy: [], hard: []});
+  ['easy', 'hard'].forEach(l => MORE_WORDS[c][l].forEach(e => { t[l].push(e.slice(0, 3)); CLUE2[e[0]] = e[3]; })); });
+
 // Every player who knows the word gets a clue nobody else has: two descriptions first, then facts about the word itself.
 function impClues(e, n){
   const w = e[0], L = [...w].filter(isLetter).map(flat), len = L.length, words = w.trim().split(/\s+/).length;
@@ -1336,7 +1766,7 @@ const GAMES = {
   quick: {t:'Quick draw', min:2, max:5, lv:['Tap when the screen says go','Watch out for false starts']}
 };
 
-const VERSION = '2.9'; // bump this with each change, and the cache name in sw.js
+const VERSION = '2.10'; // bump this with each change, and the cache name in sw.js
 
 /* ---------- storage ---------- */
 const KEY = 'pass-the-phone-v1';
