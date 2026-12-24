@@ -1789,7 +1789,7 @@ const GAMES = {
   quick: {t:'Quick draw', min:2, max:5, lv:['Tap when the screen says go','Watch out for false starts']}
 };
 
-const VERSION = '2.12'; // bump this with each change, and the cache name in sw.js
+const VERSION = '2.13'; // bump this with each change, and the cache name in sw.js
 
 /* ---------- storage ---------- */
 const KEY = 'pass-the-phone-v1';
@@ -2685,8 +2685,19 @@ V.pairs = () => {
 /* Dots and lines: the pencil-and-paper game of dots and boxes. Each turn a player joins two neighbouring dots.
    Drawing the fourth side of a square wins that square and another turn. Most squares wins. */
 const dotsDone = (r, c) => { const n = G.n; return G.h[r * n + c] >= 0 && G.h[(r + 1) * n + c] >= 0 && G.v[r * (n + 1) + c] >= 0 && G.v[r * (n + 1) + c + 1] >= 0; };
+// A safe line is one that leaves no square with three sides for the next player to take.
+// Lines that finish a square are not counted: they win a square, so they are neither safe nor a giveaway.
+function dotsSafe(){
+  const n = G.n, sides = (r, c) => (G.h[r * n + c] >= 0) + (G.h[(r + 1) * n + c] >= 0) + (G.v[r * (n + 1) + c] >= 0) + (G.v[r * (n + 1) + c + 1] >= 0);
+  let safe = 0;
+  const check = (k, i) => { const w = k === 'h' ? n : n + 1, r = Math.floor(i / w), c = i % w;
+    const near = (k === 'h' ? [[r - 1, c], [r, c]] : [[r, c - 1], [r, c]]).filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n).map(([a, b]) => sides(a, b));
+    if (!near.includes(3) && !near.includes(2)) safe++; };
+  G.h.forEach((o, i) => { if (o < 0) check('h', i); }); G.v.forEach((o, i) => { if (o < 0) check('v', i); });
+  return safe;
+}
 V.dots = () => {
-  const n = G.n, name = G.players[G.turn];
+  const n = G.n, name = G.players[G.turn], safe = G.done ? 0 : dotsSafe();
   const line = (k, i, r, c) => { const who = (k === 'h' ? G.h : G.v)[i], on = who >= 0, last = G.last === k + i;
     return `<button class="ln ${k}${on ? ' on' : ''}${last ? ' last new' : ''}" ${on ? `style="--pc:${COL[who]}" disabled` : ''} data-act="dotLine" data-k="${k}" data-i="${i}" aria-label="${k === 'h' ? 'Line across' : 'Line down'}, row ${r + 1}, column ${c + 1}${on ? ', drawn' : ''}"><i></i></button>`; };
   let cells = '';
@@ -2700,8 +2711,9 @@ V.dots = () => {
   const head = G.done ? `<p class="tag good">${esc(G.winners.join(' and '))} ${G.winners.length > 1 ? 'share the win' : 'wins'}</p>`
     : `<p class="tag">${G.again ? `${esc(name)} won a square. Go again` : `${esc(name)}, draw a line`}</p>`;
   const b = head + `<div class="dlp">${G.players.map((p, i) => `<span class="${i === G.turn && !G.done ? 'on' : ''}" style="--pc:${COL[i]}">${esc(p)} ${G.sc[i]}</span>`).join('')}</div>` +
+    (G.done ? '' : `<p class="lead" id="dsafe">${safe ? `Safe lines left: <strong>${safe}</strong>` : 'No safe lines left. Any line that does not win a square now gives one away.'}</p>`) +
     `<div class="dl" style="--n:${n};--d:20px">${cells}</div>` +
-    (G.done ? againBtns('dots') + board('dots') : `<p class="muted">Tap between two dots to join them. Draw the fourth side of a square to win it and take another turn. Most squares wins.</p>`);
+    (G.done ? againBtns('dots') + board('dots') : `<p class="muted">Tap between two dots to join them. Draw the fourth side of a square to win it and take another turn. Most squares wins. A safe line is one that does not leave a square for the next player to finish.</p>`);
   return page('Dots and lines', b, 'home', true);
 };
 
