@@ -484,13 +484,13 @@ button.gift.on{border-color:var(--gold); background:var(--tint); box-shadow:0 0 
 /* silly games */
 .cupbox{position:relative; height:240px; border-radius:18px; overflow:hidden; background:linear-gradient(#CDE9F7,#E9F6DC 64%,#8CCB6A 64%)}
 .cup{position:absolute; bottom:38px; width:var(--w); height:calc(var(--w) * 1.25); margin-left:calc(var(--w) / -2); padding:0; border:0; background:none; z-index:2;
-  transition:left var(--t) ease-in-out, transform .28s ease}
+  transition:transform .3s ease; will-change:transform}
+.cupbox.mix .cup{transition:none}
 .cup i{display:block; width:100%; height:100%; clip-path:polygon(17% 0,83% 0,100% 100%,0 100%); background:linear-gradient(90deg,#A51B24,#E63946 42%,#F58A93 58%,#B3202B)}
 .cup::after{content:""; position:absolute; left:-3px; right:-3px; bottom:-2px; height:10px; border-radius:5px; background:#fff; box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .cup.up{transform:translateY(-84px) rotate(-8deg)}
-.cup.fr{transform:translateY(18px) scale(1.07); z-index:3} .cup.bk{transform:translateY(-16px) scale(.93); z-index:1}
 .cup:disabled{cursor:default}
-.poo{position:absolute; bottom:40px; width:var(--w); margin-left:calc(var(--w) / -2); text-align:center; font-size:calc(var(--w) * .6); line-height:1; z-index:1; transition:left var(--t) ease-in-out}
+.poo{position:absolute; bottom:40px; width:var(--w); margin-left:calc(var(--w) / -2); text-align:center; font-size:calc(var(--w) * .6); line-height:1; z-index:1}
 .poo.found{animation:bobble .5s ease-in-out infinite alternate}
 .skunk{font-size:8rem; line-height:1; display:inline-block; animation:skshake .16s linear infinite}
 .lane2{position:relative; height:54px; border-bottom:2px dashed var(--line)}
@@ -506,6 +506,28 @@ button.gift.on{border-color:var(--gold); background:var(--tint); box-shadow:0 0 
 @keyframes skshake{0%,100%{transform:rotate(-5deg) translateY(0)} 50%{transform:rotate(5deg) translateY(-3px)}}
 @keyframes trot{from{transform:scaleX(-1) translateY(0) rotate(-4deg)} to{transform:scaleX(-1) translateY(-4px) rotate(4deg)}}
 @media (prefers-reduced-motion: reduce){.skunk,.poo.found,.lane2 .racer.run b{animation:none}}
+
+/* Dots and lines */
+.dl{display:grid; grid-template-columns:repeat(var(--n), var(--d) 1fr) var(--d); grid-template-rows:repeat(var(--n), var(--d) 1fr) var(--d); aspect-ratio:1; width:100%; padding:8px; border-radius:16px; background:var(--surface); border:2px solid var(--line)}
+.dl .dot{align-self:center; justify-self:center; width:12px; height:12px; border-radius:50%; background:var(--ink); position:relative; z-index:2}
+.dl .ln{position:relative; z-index:1; padding:0; border:0; background:none; display:flex; align-items:center; justify-content:center}
+.dl .ln::before{content:""; position:absolute}
+.dl .ln.h::before{inset:-11px 3px} .dl .ln.v::before{inset:3px -11px}
+.dl .ln i{display:block; border-radius:3px; background:var(--line)}
+.dl .ln.h i{width:100%; height:6px} .dl .ln.v i{width:6px; height:100%}
+.dl .ln.on i{background:var(--ink)}
+.dl .ln.on.last i{background:var(--pc); box-shadow:0 0 0 2px var(--ink)}
+.dl .ln.on.new.h i{animation:drawh .25s ease-out} .dl .ln.on.new.v i{animation:drawv .25s ease-out}
+.dl .ln:disabled{cursor:default}
+.dl .bx{margin:3px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:clamp(.9rem,5vw,1.6rem); color:#10161E}
+.dl .bx.own{background:var(--pc)}
+.dl .bx.own.new{animation:popin .35s cubic-bezier(.3,1.9,.5,1)}
+.dlp{display:flex; flex-wrap:wrap; gap:8px}
+.dlp span{padding:6px 14px; border-radius:20px; border:3px solid var(--pc); background:var(--surface); font-weight:800}
+.dlp span.on{background:var(--pc); color:#10161E}
+@keyframes drawh{from{transform:scaleX(0)} to{transform:none}}
+@keyframes drawv{from{transform:scaleY(0)} to{transform:none}}
+@media (prefers-reduced-motion: reduce){.dl .ln.on.new i,.dl .bx.own.new{animation:none}}
 
 /* Poison chocolate */
 .choc{display:grid; grid-template-columns:repeat(var(--c),1fr); gap:5px; padding:10px; border-radius:16px; background:#2A1A12}
@@ -1756,6 +1778,7 @@ const GAMES = {
   pairs: {t:'Pairs', min:2, lv:['12 cards','20 cards']},
   rps: {t:'Rock paper scissors', min:2, lv:['First to 3 wins','First to 5 wins']},
   chomp: {t:'Poison chocolate', min:2, lv:['A 4 by 6 bar','A bigger 5 by 7 bar']},
+  dots: {t:'Dots and lines', min:2, max:4, lv:['A small board with 9 squares','A bigger board with 25 squares']},
   cups: {t:'Find the poo', min:1},
   bomb: {t:'Stink bomb', min:2, lv:['A slow fuse','A short fuse']},
   race: {t:'Silly race', min:2, max:6},
@@ -1766,7 +1789,7 @@ const GAMES = {
   quick: {t:'Quick draw', min:2, max:5, lv:['Tap when the screen says go','Watch out for false starts']}
 };
 
-const VERSION = '2.11'; // bump this with each change, and the cache name in sw.js
+const VERSION = '2.12'; // bump this with each change, and the cache name in sw.js
 
 /* ---------- storage ---------- */
 const KEY = 'pass-the-phone-v1';
@@ -1961,7 +1984,7 @@ const TUNES = {
          'E6:2 _:2 E6:2 D6:2 B5:2 G5:2 B5:4  E6:2 _:2 E6:2 D6:2 B5:2 D6:2 E6:4  G6:2 E6:2 C6:2 E6:2 G5:2 C6:2 E6:4  D6:2 D6:2 A5:2 F#5:2 D5:4 _:4',
     drums: {k: 'x---x---x---x---', c: '----x-------x---', h: '--x---x---x---x-'}}
 };
-const TRACK_FOR = {chomp: 'puzzle', cups: 'fair', bomb: 'sneaky', race: 'happy', wheel: 'cheeky', imp: 'tense', spy: 'sneaky', agent: 'stakeout', wolf: 'spooky', fire: 'happy', pump: 'fair', stopc: 'ticktock', quick: 'arcade', char: 'showtime', rps: 'duel',
+const TRACK_FOR = {dots: 'puzzle', chomp: 'puzzle', cups: 'fair', bomb: 'sneaky', race: 'happy', wheel: 'cheeky', imp: 'tense', spy: 'sneaky', agent: 'stakeout', wolf: 'spooky', fire: 'happy', pump: 'fair', stopc: 'ticktock', quick: 'arcade', char: 'showtime', rps: 'duel',
   who: 'guest', tod: 'groove', mlt: 'cheeky', wyr: 'thisorthat', quiz: 'quiz', num: 'countdown', hang: 'puzzle', pairs: 'musicbox', oxo: 'march', four: 'dropit', santa: 'festive'};
 const GRINCH_TRACK = {xmas: 'festive', easter: 'spring', halloween: 'spooky', party: 'party'};
 const music = (() => {
@@ -2080,7 +2103,9 @@ async function wake(on){
   } catch (e) { wakeLock = null; }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && view.n !== 'home') wake(true); });
-const SNOW = `<div class="snow" aria-hidden="true">${Array.from({length: 16}, (_, i) => `<i style="left:${(i * 6.4 + (i % 3) * 2).toFixed(1)}%;width:${5 + i % 4 * 2}px;height:${5 + i % 4 * 2}px;animation-duration:${9 + i % 5 * 2.3}s;animation-delay:-${(i * 1.7 % 11).toFixed(1)}s"></i>`).join('')}</div>`;
+// Looping decorations carry on from where they were when a screen is redrawn, so they never snap back to the start.
+const loop = (dur, off) => `animation-duration:${dur}s;animation-delay:-${((performance.now() / 1000 + off) % dur).toFixed(2)}s`;
+const snowHTML = () => `<div class="snow" aria-hidden="true">${Array.from({length: 16}, (_, i) => `<i style="left:${(i * 6.4 + (i % 3) * 2).toFixed(1)}%;width:${5 + i % 4 * 2}px;height:${5 + i % 4 * 2}px;${loop(9 + i % 5 * 2.3, i * 1.7)}"></i>`).join('')}</div>`;
 const buzz = () => { try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {} };
 
 // Everyone gives to the next person in one random loop, so nobody can draw themselves.
@@ -2172,13 +2197,14 @@ V.home = () => {
     ['four','🔴','Four in a row','Drop counters and line up four.'],
     ['pairs','🃏','Pairs','Turn over two cards and find the matches.'],
     ['rps','✊','Rock paper scissors','Choose in secret, then reveal together.'],
-    ['chomp','🍫','Poison chocolate','Take bites of the bar. Whoever is left with the poisoned square loses.']];
+    ['chomp','🍫','Poison chocolate','Take bites of the bar. Whoever is left with the poisoned square loses.'],
+    ['dots','✏️','Dots and lines','Draw one line a turn. Close a square to win it and go again.']];
   const row = g => `<button class="game" data-act="open" data-g="${g[0]}"><div><b>${g[2]}</b><span>${g[3]}</span></div><i aria-hidden="true">${g[1]}</i></button>`;
   const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone;
   const install = standalone ? '' : deferred
     ? `<button class="btn alt" data-act="install">Install on this phone</button>`
     : `<p class="muted">To keep saved draws safe, add this page to your home screen: open the browser's share or menu button, then choose Add to Home Screen.</p>`;
-  return SNOW + `<header class="hero"><h1>Pass the Phone</h1><p>Secret Santa and party games for one phone and a room full of people.</p>${muteBtn()}</header><main><nav class="menu">` +
+  return snowHTML() + `<header class="hero"><h1>Pass the Phone</h1><p>Secret Santa and party games for one phone and a room full of people.</p>${muteBtn()}</header><main><nav class="menu">` +
     `<button class="game main" data-act="open" data-g="santa"><div><b>Secret Santa</b><span>Draw names, then reveal them one person at a time.</span></div><i aria-hidden="true">🎁</i></button>` +
     games.map(row).join('') + `<h2>Quick-fire minigames</h2>` + minis.map(row).join('') + `<h2>Silly games</h2>` + silly.map(row).join('') + `<h2>Two-player classics</h2>` + classics.map(row).join('') +
     `</nav>${install}<p class="ver">Version ${VERSION}</p></main>`;
@@ -2197,7 +2223,7 @@ V.santa = () => {
         return `<button class="row" data-act="santaWho" data-i="${i}" ${seen ? 'disabled' : ''}><span>${esc(p.g)}</span><span class="st">${seen ? 'Seen ✓' : 'Tap to reveal'}</span></button>`; }).join('')}</div>` +
       `<p class="muted">Forgotten who you drew? An admin can unlock your name.</p>`;
   }
-  return SNOW + page('Secret Santa', b + `<button class="btn alt" data-act="admin">${S.santa.pin ? 'Admin' : 'Set up as admin'}</button>`);
+  return snowHTML() + page('Secret Santa', b + `<button class="btn alt" data-act="admin">${S.santa.pin ? 'Admin' : 'Set up as admin'}</button>`);
 };
 
 V.pin = () => {
@@ -2313,7 +2339,7 @@ V.pass = () => {
       `<button class="btn" id="passBtn" data-act="passNext" ${G.type === 'grinch' && view.pick == null ? 'disabled' : ''}>Hide and pass on</button>`
     : `<div class="handoff"><p class="lead">Hand the phone to</p><p class="big">${esc(c.name)}</p>${holdBtn('Hold to reveal')}` +
       `<p class="muted">Only ${esc(c.name)} should be looking.${many ? ` Player ${view.i + 1} of ${G.cards.length}.` : ''}</p></div>`;
-  return G.type === 'santa' ? SNOW + page('Secret Santa', body, 'santa') : page(G.th ? G.th.name : GAMES[G.type].t, body, 'home', true);
+  return G.type === 'santa' ? snowHTML() + page('Secret Santa', body, 'santa') : page(G.th ? G.th.name : GAMES[G.type].t, body, 'home', true);
 };
 
 /* Imposter and Spot the spy share these */
@@ -2336,7 +2362,7 @@ V.impResult = () => {
 };
 
 /* Grinch */
-const flakes = n => Array.from({length: n}, (_, i) => `<i class="fl" style="left:${(i * 100 / n + 3).toFixed(1)}%;animation-duration:${3.5 + i % 4 * 1.2}s;animation-delay:-${(i * .8 % 5).toFixed(1)}s"></i>`).join('');
+const flakes = n => Array.from({length: n}, (_, i) => `<i class="fl" style="left:${(i * 100 / n + 3).toFixed(1)}%;${loop(3.5 + i % 4 * 1.2, i * .8)}"></i>`).join('');
 const DECO = {
   xmas: () => `<div class="bulbs">${'<i></i>'.repeat(11)}</div>${flakes(10)}<span class="d-sway" style="left:6%;top:22px;font-size:4rem">🎄</span><span class="d-tw" style="left:12%;top:14px;font-size:1.1rem">⭐</span>` +
     `<span class="d-bob" style="right:26%;top:40px;font-size:2.2rem">🧦</span><span class="d-glow" style="right:6%;top:36px;font-size:2.8rem">🔥</span>`,
@@ -2656,6 +2682,29 @@ V.pairs = () => {
   return page('Pairs', b, 'home', true);
 };
 
+/* Dots and lines: the pencil-and-paper game of dots and boxes. Each turn a player joins two neighbouring dots.
+   Drawing the fourth side of a square wins that square and another turn. Most squares wins. */
+const dotsDone = (r, c) => { const n = G.n; return G.h[r * n + c] >= 0 && G.h[(r + 1) * n + c] >= 0 && G.v[r * (n + 1) + c] >= 0 && G.v[r * (n + 1) + c + 1] >= 0; };
+V.dots = () => {
+  const n = G.n, name = G.players[G.turn];
+  const line = (k, i, r, c) => { const who = (k === 'h' ? G.h : G.v)[i], on = who >= 0, last = G.last === k + i;
+    return `<button class="ln ${k}${on ? ' on' : ''}${last ? ' last new' : ''}" ${on ? `style="--pc:${COL[who]}" disabled` : ''} data-act="dotLine" data-k="${k}" data-i="${i}" aria-label="${k === 'h' ? 'Line across' : 'Line down'}, row ${r + 1}, column ${c + 1}${on ? ', drawn' : ''}"><i></i></button>`; };
+  let cells = '';
+  for (let R = 0; R <= 2 * n; R++) for (let C = 0; C <= 2 * n; C++) {
+    const r = R >> 1, c = C >> 1;
+    if (R % 2 === 0 && C % 2 === 0) cells += '<span class="dot"></span>';
+    else if (R % 2 === 0) cells += line('h', r * n + c, r, c);
+    else if (C % 2 === 0) cells += line('v', r * (n + 1) + c, r, c);
+    else { const o = G.box[r * n + c]; cells += o < 0 ? '<div class="bx"></div>' : `<div class="bx own${G.fresh.includes(r * n + c) ? ' new' : ''}" style="--pc:${COL[o]}">${esc([...G.players[o]][0].toUpperCase())}</div>`; }
+  }
+  const head = G.done ? `<p class="tag good">${esc(G.winners.join(' and '))} ${G.winners.length > 1 ? 'share the win' : 'wins'}</p>`
+    : `<p class="tag">${G.again ? `${esc(name)} won a square. Go again` : `${esc(name)}, draw a line`}</p>`;
+  const b = head + `<div class="dlp">${G.players.map((p, i) => `<span class="${i === G.turn && !G.done ? 'on' : ''}" style="--pc:${COL[i]}">${esc(p)} ${G.sc[i]}</span>`).join('')}</div>` +
+    `<div class="dl" style="--n:${n};--d:20px">${cells}</div>` +
+    (G.done ? againBtns('dots') + board('dots') : `<p class="muted">Tap between two dots to join them. Draw the fourth side of a square to win it and take another turn. Most squares wins.</p>`);
+  return page('Dots and lines', b, 'home', true);
+};
+
 /* Poison chocolate: the old game of Chomp. A bite takes one square plus everything above it and to its right.
    The poisoned square is bottom left, so the player left with only that square has to eat it. */
 function chompNew(){ const hard = S.level === 'hard'; G.rows = hard ? 5 : 4; G.cols = hard ? 7 : 6; G.eaten = Array(G.rows * G.cols).fill(false); G.turn = 0; G.done = false; G.winner = -1; G.fresh = []; }
@@ -2696,7 +2745,7 @@ const hangGuessers = () => G.auto ? G.players : G.players.slice(G.setter + 1).co
 function snowman(stage, from, sad){
   const parts = ['<circle cx="50" cy="96" r="21"/>', '<circle cx="50" cy="63" r="15"/>', '<circle cx="50" cy="40" r="11"/>', '<path d="M36 60L18 47"/>', '<path d="M64 60L82 47"/>',
     '<circle class="dk" cx="46" cy="38" r="1"/><circle class="dk" cx="54" cy="38" r="1"/>', '<path class="nose" d="M50 41l11 3-11 2z"/>', '<path class="dk" d="M39 30h22M42 30V18h16v12z"/>'];
-  const flakes = Array.from({length: 12}, (_, i) => `<i style="left:${(i * 8.3 + 3).toFixed(1)}%;animation-duration:${4 + i % 4 * 1.3}s;animation-delay:-${(i * .9 % 5).toFixed(1)}s"></i>`).join('');
+  const flakes = Array.from({length: 12}, (_, i) => `<i style="left:${(i * 8.3 + 3).toFixed(1)}%;${loop(4 + i % 4 * 1.3, i * .9)}"></i>`).join('');
   return `<div class="spanel">${flakes}<svg class="sman${sad ? ' sad' : ''}" viewBox="0 0 100 120" role="img" aria-label="Snowman, ${stage} of 8 parts built">` +
     parts.slice(0, stage).map((p, k) => `<g class="pt${k >= from ? ' in' : ''}">${p}</g>`).join('') + `</svg></div>`;
 }
@@ -2800,15 +2849,17 @@ V.quick = () => {
 
 /* ----- Silly games ----- */
 /* Find the poo */
-const CUPS = {easy: {n: 3, swaps: 5, ms: 520}, hard: {n: 4, swaps: 8, ms: 330}, super: {n: 5, swaps: 13, ms: 185}};
+const CUPS = {easy: {n: 3, swaps: 5, ms: 700, gap: 220}, hard: {n: 4, swaps: 8, ms: 430, gap: 90}, super: {n: 5, swaps: 13, ms: 250, gap: 25}};
 const cupLeft = slot => ((slot + .5) / G.n * 100).toFixed(2) + '%';
-function cupsNew(){ G.slot = Array.from({length: G.n}, (_, i) => i); G.poo = rnd(G.n); G.busy = false; }
+function cupsNew(){ G.slot = Array.from({length: G.n}, (_, i) => i); G.poo = rnd(G.n); G.busy = false; G.lifted = []; }
 V.cups = () => {
   const name = G.players[G.turn % G.players.length], ph = view.ph, w = G.n === 5 ? 56 : G.n === 4 ? 66 : 78;
   const head = ph === 'done' ? `<p class="tag ${G.ok ? 'good' : 'bad'}">${G.ok ? `${esc(name)} found it` : `Wrong cup, ${esc(name)}`}</p>`
     : `<p class="tag">${ph === 'ready' ? `${esc(name)}, keep your eye on the poo` : ph === 'pick' ? `${esc(name)}, which cup?` : 'Watch closely'}</p>`;
-  const b = head + `<div class="cupbox" style="--w:${w}px;--t:${G.sp.ms}ms"><span class="poo${ph === 'done' ? ' found' : ''}" id="poo" style="left:${cupLeft(G.slot[G.poo])}" aria-hidden="true">💩</span>` +
-    G.slot.map((sl, i) => `<button class="cup${(ph === 'ready' || ph === 'show') && i === G.poo ? ' up' : ''}" id="cup${i}" style="left:${cupLeft(sl)}" data-act="cupPick" data-i="${i}" aria-label="Cup ${sl + 1}" ${ph === 'pick' ? '' : 'disabled'}><i></i></button>`).join('') + `</div>` +
+  // The poo is only on the screen while its cup is lifted. During the shuffle it is not drawn at all, so it can never peek out.
+  const up = i => ((ph === 'ready' || ph === 'show') && i === G.poo) || (ph === 'done' && G.lifted.includes(i));
+  const b = head + `<div class="cupbox" id="cupbox" style="--w:${w}px">` + (ph === 'pick' ? '' : `<span class="poo${ph === 'done' ? ' found' : ''}" id="poo" style="left:${cupLeft(G.slot[G.poo])}${ph === 'done' && !G.lifted.includes(G.poo) ? ';visibility:hidden' : ''}" aria-hidden="true">💩</span>`) +
+    G.slot.map((sl, i) => `<button class="cup${up(i) ? ' up' : ''}" id="cup${i}" style="left:${cupLeft(sl)}" data-act="cupPick" data-i="${i}" aria-label="Cup ${sl + 1}" ${ph === 'pick' ? '' : 'disabled'}><i></i></button>`).join('') + `</div>` +
     (ph === 'ready' ? `<button class="btn" data-act="cupStart">Shuffle the cups</button>`
       : ph === 'done' ? `<button class="btn" data-act="cupNext">Next: ${esc(G.players[(G.turn + 1) % G.players.length])}</button><button class="btn quiet" data-act="open" data-g="cups">Change players or speed</button>` + board('cups')
       : `<p class="muted">${ph === 'pick' ? 'Tap the cup you think it is under.' : G.sp.swaps + ' swaps. Do not blink.'}</p>`);
@@ -2945,6 +2996,9 @@ function startGame(type, players){
   if (type === 'num') { G = {type, players, chooser: 0, g: 0, tried: [], secret: null, max: S.level === 'easy' ? 20 : 50, one: !!S.numOne}; return go('num', {ph: 'hand', pick: null}); }
   if (type === 'agent') { const hard = S.level === 'hard'; G = {type, players, chooser: 0, g: 0, tries: 0, cols: hard ? 5 : 4, rows: hard ? 6 : 5, cells: null, pos: null}; return go('agent', {ph: 'hand', pick: null}); }
   if (type === 'oxo' || type === 'four') { G = {type, pair: [players[0], players[1]], bench: players.slice(2)}; gridNew(); return go('grid', {}); }
+  if (type === 'dots') { const n = S.level === 'easy' ? 3 : 5;
+    G = {type, players, n, h: Array((n + 1) * n).fill(-1), v: Array(n * (n + 1)).fill(-1), box: Array(n * n).fill(-1), sc: players.map(() => 0), turn: 0, last: '', fresh: [], again: false, done: false, winners: []};
+    return go('dots', {}); }
   if (type === 'chomp') { G = {type, pair: [players[0], players[1]], bench: players.slice(2)}; chompNew(); return go('chomp', {pick: null}); }
   if (type === 'rps') { G = {type, pair: [players[0], players[1]], bench: players.slice(2), target: S.level === 'easy' ? 3 : 5, sc: [0, 0], picks: []}; return go('rps', {ph: 'pick'}); }
   if (type === 'pairs') {
@@ -3025,7 +3079,7 @@ A.runDraw = () => {
   go('drawing', {names: s.people.map(p => p.name)}); snd('shuffle');     // the names tumble into the sack before the list appears
   tick = setTimeout(done, 1300 + s.people.length * 150);
 };
-V.drawing = () => SNOW + page('Secret Santa', `<div class="center"><p class="lead">Shuffling the names</p><div class="hatbox" aria-hidden="true">` +
+V.drawing = () => snowHTML() + page('Secret Santa', `<div class="center"><p class="lead">Shuffling the names</p><div class="hatbox" aria-hidden="true">` +
   view.names.map((n, i) => `<b class="nm" style="--i:${i};--x:${(i % 2 ? 1 : -1) * (30 + i * 37 % 110)}px">${esc(n)}</b>`).join('') + `<span class="sack">🎁</span></div></div>`, 'santa');
 A.openDraw = el => go('draw', {i: +el.dataset.i, open: []});
 A.peek = el => { const i = +el.dataset.i, o = view.open || []; view.open = o.includes(i) ? o.filter(x => x !== i) : o.concat(i); render(); };
@@ -3236,6 +3290,25 @@ A.agOn = () => { G.g++; go('agent', {ph: 'guess', pick: null}); };
 A.agRound = () => { G.chooser = (G.chooser + 1) % G.players.length; G.cells = null; G.pos = null; go('agent', {ph: 'hand', pick: null}); };
 
 // two-player classics
+A.dotLine = el => {
+  if (G.done) return;
+  const k = el.dataset.k, i = +el.dataset.i, n = G.n, arr = k === 'h' ? G.h : G.v;
+  if (arr[i] >= 0) return;
+  arr[i] = G.turn; G.last = k + i; G.fresh = [];
+  const r = Math.floor(i / (k === 'h' ? n : n + 1)), c = i % (k === 'h' ? n : n + 1);
+  (k === 'h' ? [[r - 1, c], [r, c]] : [[r, c - 1], [r, c]]).forEach(([br, bc]) => {       // the one or two squares this line is a side of
+    if (br < 0 || bc < 0 || br >= n || bc >= n || G.box[br * n + bc] >= 0 || !dotsDone(br, bc)) return;
+    G.box[br * n + bc] = G.turn; G.sc[G.turn]++; G.fresh.push(br * n + bc);
+  });
+  G.again = G.fresh.length > 0;
+  if (!G.again) { G.turn = (G.turn + 1) % G.players.length; snd('flip'); }
+  else if (G.box.every(o => o >= 0)) {
+    const best = Math.max(...G.sc); G.done = true; G.winners = G.players.filter((_, j) => G.sc[j] === best);
+    G.winners.forEach(p => { pts('dots')[p] = (pts('dots')[p] || 0) + 1; }); save();
+  } else snd('ding');
+  render();
+  if (G.done) cheer();
+};
 A.chompPick = el => { if (G.done) return; const i = +el.dataset.i; view.pick = view.pick === i ? null : i; G.fresh = []; render(); };
 A.chompEat = () => {
   const pk = view.pick; if (G.done || pk == null) return;
@@ -3754,29 +3827,56 @@ A.quickTap = el => {
 // find the poo
 A.cupStart = () => {
   if (G.busy) return; G.busy = true;
-  const round = G, live = () => G === round && view.n === 'cups', ms = G.sp.ms;
+  const round = G, live = () => G === round && view.n === 'cups' && view.ph === 'show';
   view.ph = 'show'; render();
-  const el = i => document.getElementById('cup' + i), poo = () => document.getElementById('poo');
-  let left = G.sp.swaps;
-  const swap = () => {
+  // a good look at where it is, then the cup comes down, then the shuffle
+  tick = setTimeout(() => {
     if (!live()) return;
-    if (left-- <= 0) { G.busy = false; view.ph = 'pick'; return render(); }
-    const a = rnd(G.n); let b = rnd(G.n - 1); if (b >= a) b++;              // two different cups trade places, one passing in front of the other
-    [G.slot[a], G.slot[b]] = [G.slot[b], G.slot[a]];
-    const ea = el(a), eb = el(b); ea.classList.add('fr'); eb.classList.add('bk'); ea.style.left = cupLeft(G.slot[a]); eb.style.left = cupLeft(G.slot[b]);
-    const p = poo(); if (p) p.style.left = cupLeft(G.slot[G.poo]);
-    snd('flip');
-    tick = setTimeout(() => { if (!live()) return; ea.classList.remove('fr'); eb.classList.remove('bk'); tick = setTimeout(swap, Math.max(30, ms * .12)); }, ms);
-  };
-  tick = setTimeout(() => { if (!live()) return; const c = el(G.poo); if (c) c.classList.remove('up'); snd('thud'); tick = setTimeout(swap, 520); }, 1300);
+    const c = document.getElementById('cup' + G.poo); if (c) c.classList.remove('up'); snd('thud');
+    tick = setTimeout(() => { if (live()) cupShuffle(round); }, 480);
+  }, 1300);
 };
+// The shuffle is drawn frame by frame. One pair of cups at a time trades places, the first swinging round the front and the
+// second round the back, and each swap finishes before the next begins. It runs the same whatever the phone's motion setting,
+// because following the cups is the game.
+function cupShuffle(round){
+  const live = () => G === round && view.n === 'cups' && view.ph === 'show';
+  const box = document.getElementById('cupbox'), el = i => document.getElementById('cup' + i), sp = G.sp, n = G.n;
+  const poo = document.getElementById('poo'); if (poo) poo.remove();
+  box.classList.add('mix');
+  const arc = parseFloat(getComputedStyle(box).getPropertyValue('--w')) * .3, ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+  let left = sp.swaps, a = -1, b = -1, pa = -1, pb = -1, t0 = 0, wait = 0;
+  const put = (i, x, y, sc, z) => { const e = el(i); e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)})`; e.style.zIndex = z; };
+  const frame = now => {
+    if (!live()) return;
+    if (a < 0) {
+      if (now >= wait) {
+        if (left-- <= 0) { G.busy = false; view.ph = 'pick'; return render(); }
+        do { a = Math.random() < .5 ? G.poo : rnd(n); b = rnd(n - 1); if (b >= a) b++; } while ((a === pa && b === pb) || (a === pb && b === pa));   // never the same pair twice running
+        pa = a; pb = b; t0 = now; snd('flip');
+      }
+      return requestAnimationFrame(frame);
+    }
+    const u = Math.min(1, (now - t0) / sp.ms), e = ease(u), lift = Math.sin(Math.PI * u), dx = (G.slot[b] - G.slot[a]) / n * box.clientWidth;
+    put(a, dx * e, lift * arc, 1 + lift * .08, 3);
+    put(b, -dx * e, -lift * arc * .8, 1 - lift * .08, 1);
+    if (u >= 1) {                                    // settle both cups into their new places before the next pair moves
+      [G.slot[a], G.slot[b]] = [G.slot[b], G.slot[a]];
+      [a, b].forEach(i => { const c = el(i); c.style.left = cupLeft(G.slot[i]); c.style.transform = ''; c.style.zIndex = ''; });
+      a = b = -1; wait = now + (left > 0 ? sp.gap : 320);
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
 A.cupPick = el => {
   if (view.ph !== 'pick') return;
-  const i = +el.dataset.i, round = G; G.ok = i === G.poo; view.ph = 'done';
+  const i = +el.dataset.i, round = G; G.ok = i === G.poo; view.ph = 'done'; G.lifted = [];
   if (G.ok) { const n = G.players[G.turn % G.players.length]; pts('cups')[n] = (pts('cups')[n] || 0) + 1; save(); }
   render();
-  const lift = k => { const c = document.getElementById('cup' + k); if (c) c.classList.add('up'); };
-  requestAnimationFrame(() => requestAnimationFrame(() => { lift(i); snd(G.ok ? 'fart' : 'thud'); }));       // the chosen cup first, then the truth
+  const lift = k => { if (!G.lifted.includes(k)) G.lifted.push(k); const c = document.getElementById('cup' + k); if (c) c.classList.add('up');
+    if (k === G.poo) { const p = document.getElementById('poo'); if (p) p.style.visibility = 'visible'; } };
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (G !== round || view.n !== 'cups') return; lift(i); snd(G.ok ? 'fart' : 'thud'); }));       // the chosen cup first, then the truth
   setTimeout(() => { if (G !== round || view.n !== 'cups' || view.ph !== 'done') return; lift(G.poo); if (G.ok) cheer(['#8B5A2B', '#FFD166', '#6BCB77', '#FFFFFF']); else { snd('fart'); } }, 650);
 };
 A.cupNext = () => { G.turn++; cupsNew(); go('cups', {ph: 'ready'}); };
@@ -3836,9 +3936,9 @@ A.wheelSpin = () => {
   const frame = t => {
     if (G !== round || view.n !== 'wheel') { WH.raf = 0; return; }
     const dt = Math.min((t - WH.last) / 1000, .05); WH.last = t;
-    WH.rot += WH.vel * dt; WH.vel *= Math.pow(.986, dt * 60); wheelDraw();
+    WH.rot += WH.vel * dt; WH.vel *= Math.pow(.982, dt * 60); wheelDraw();
     const s2 = wheelAt(); if (s2 !== seg) { seg = s2; snd('tick'); }
-    if (WH.vel < .22) { WH.raf = 0; view.ph = 'res'; view.idx = seg; render(); return snd('win'); }
+    if (WH.vel < .05) { WH.raf = 0; view.ph = 'res'; view.idx = seg; render(); return snd('win'); }
     WH.raf = requestAnimationFrame(frame);
   };
   WH.raf = requestAnimationFrame(frame);
