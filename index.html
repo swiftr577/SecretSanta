@@ -835,6 +835,15 @@ ol.steps{font-size:1.15rem; font-weight:700}
 .night .win{width:100%}
 .scene{align-self:stretch}
 .gift{padding:8px 2px} .gift span{letter-spacing:-.02em}
+.seg.tri{grid-template-columns:1fr 1fr 1fr}
+/* Dots and lines, Hard: 64 squares. Dots, letters and tap areas are scaled down so neighbouring lines never share a tap area. */
+.dl.big{padding:6px}
+.dl.big .dot{width:8px; height:8px}
+.dl.big .bx{margin:2px; border-radius:5px; font-size:.85rem}
+.dl.big .ln.h{background-size:100% 5px} .dl.big .ln.v{background-size:5px 100%}
+.dl.big .ln.h i{height:5px} .dl.big .ln.v i{width:5px}
+.dl.big .ln.h::before{inset:-12px 1px} .dl.big .ln.v::before{inset:1px -12px}
+@media (max-width:359px){.dl.big .ln.h::before{inset:-9px 1px} .dl.big .ln.v::before{inset:1px -9px}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -2059,7 +2068,7 @@ const GAMES = {
   pairs: {t:'Pairs', min:2, lv:['12 cards','20 cards']},
   rps: {t:'Rock paper scissors', min:2, lv:['First to 3 wins','First to 5 wins']},
   chomp: {t:'Poison chocolate', min:2, lv:['A 4 by 6 bar','A bigger 5 by 7 bar']},
-  dots: {t:'Dots and lines', min:2, max:4, lv:['A small board with 9 squares','A bigger board with 25 squares']},
+  dots: {t:'Dots and lines', min:2, max:4, lv:['A small board with 9 squares','A bigger board with 25 squares','A very big board with 64 squares, for a long game']},
   cups: {t:'Find the poo', min:1},
   bomb: {t:'Stink bomb', min:2, lv:['A slow fuse','A short fuse']},
   race: {t:'Silly race', min:2, max:6},
@@ -2070,7 +2079,7 @@ const GAMES = {
   quick: {t:'Quick draw', min:2, max:5, lv:['Tap when the screen says go','Watch out for false starts']}
 };
 
-const VERSION = '2.17'; // bump this with each change, and the cache name in sw.js
+const VERSION = '2.18'; // bump this with each change, and the cache name in sw.js
 
 /* ---------- storage ---------- */
 const KEY = 'pass-the-phone-v1';
@@ -2667,9 +2676,9 @@ V.setup = () => {
         (DUELS.includes(view.game) && sel.length > 2 ? `<p class="note">Two play at a time. The winner stays on.</p>` : '') +
         (S.lastPlayers.length && !same ? `<button class="btn alt" data-act="sameAgain">Use the same players as last game</button>` : '') +
         (S.extras.length ? `<button class="btn quiet" data-act="editNames">Edit names</button>` : '')) + `</section>`;
-  if (g.lv) h += `<section><h2>Level</h2><div class="seg"><button class="${S.level === 'easy' ? 'on' : ''}" data-act="level" data-l="easy" aria-pressed="${S.level === 'easy'}">Easy</button>` +
-    `<button class="${S.level === 'hard' ? 'on' : ''}" data-act="level" data-l="hard" aria-pressed="${S.level === 'hard'}">Hard</button></div>` +
-    `<p class="muted">${g.lv[S.level === 'easy' ? 0 : 1]}. Easy suits the youngest players.</p></section>`;
+  if (g.lv) { const lvs = g.lv.length === 3 ? ['easy', 'medium', 'hard'] : ['easy', 'hard'], at = Math.max(0, lvs.indexOf(S.level));
+    h += `<section><h2>Level</h2><div class="seg${lvs.length === 3 ? ' tri' : ''}">${lvs.map((l, k) => `<button class="${k === at ? 'on' : ''}" data-act="level" data-l="${l}" aria-pressed="${k === at}">${l[0].toUpperCase() + l.slice(1)}</button>`).join('')}</div>` +
+      `<p class="muted">${g.lv[at]}. Easy suits the youngest players.</p></section>`; }
   if (view.game === 'grinch') h += `<section><h2>Theme</h2><div class="seg four">${Object.keys(THEMES).map(k => `<button class="${S.theme === k ? 'on' : ''}" data-act="theme" data-k="${k}" aria-pressed="${S.theme === k}">${THEMES[k].t}</button>`).join('')}</div>` +
     `<p class="muted">${(t => `${t.Crew} guard what is ${t.place}. One of them is secretly ${t.thief}.`)(THEMES[S.theme])}</p></section>`;
   if (view.game === 'cups') h += `<section><h2>Speed</h2><select data-chg="cupSpeed" aria-label="Speed">` +
@@ -3093,7 +3102,7 @@ V.dots = () => {
     (G.done ? `<div class="dstat"><p>All ${n * n} squares are taken.</p><p>&nbsp;</p></div>`
       : `<div class="dstat"><p id="dsafe">Safe lines left: <strong>${safe}</strong>${safe || ready ? '' : '. Every line now gives a square away.'}</p>` +
         `<p id="dready">Squares ready to win: <strong>${ready}</strong></p></div>`) +
-    `<div class="dl" style="--n:${n};--d:20px">${cells}</div>` +
+    `<div class="dl${n > 5 ? ' big' : ''}" style="--n:${n};--d:${n > 5 ? 12 : 20}px">${cells}</div>` +
     (over ? againBtns('dots') + board('dots') : `<p class="muted">Tap between two dots to join them. Draw the fourth side of a square to win it and take another turn. Most squares wins. A safe line is one that does not leave a square for the next player to finish. A square is ready to win when three of its sides are drawn.</p>`);
   return page('Dots and lines', b, 'home', !over);
 };
@@ -3416,7 +3425,7 @@ function startGame(type, players){
   if (type === 'num') { G = {type, players, chooser: 0, g: 0, tried: [], secret: null, max: S.level === 'easy' ? 20 : 50, one: !!S.numOne}; return go('num', {ph: 'hand', pick: null}); }
   if (type === 'agent') { const hard = S.level === 'hard'; G = {type, players, chooser: 0, g: 0, tries: 0, cols: hard ? 5 : 4, rows: hard ? 6 : 5, cells: null, pos: null}; return go('agent', {ph: 'hand', pick: null}); }
   if (type === 'oxo' || type === 'four') { G = {type, pair: [players[0], players[1]], bench: players.slice(2)}; gridNew(); return go('grid', {}); }
-  if (type === 'dots') { const n = S.level === 'easy' ? 3 : 5;
+  if (type === 'dots') { const n = S.level === 'hard' ? 8 : S.level === 'medium' ? 5 : 3;
     G = {type, players, n, h: Array((n + 1) * n).fill(-1), v: Array(n * (n + 1)).fill(-1), box: Array(n * n).fill(-1), sc: players.map(() => 0), turn: 0, last: '', fresh: [], again: false, done: false, winners: []};
     return go('dots', {}); }
   if (type === 'chomp') { G = {type, pair: [players[0], players[1]], bench: players.slice(2)}; chompNew(); return go('chomp', {pick: null}); }
@@ -3449,7 +3458,7 @@ function startGame(type, players){
 const A = {};
 A.nav = el => { const to = el.dataset.to; if (to === 'home' || to === 'santa') unlocked = false; if (to === 'home') G = null; go(to, to === 'draw' ? {} : undefined); };
 A.open = el => { const g = el.dataset.g; unlocked = false; if (g === 'santa') return go('santa');
-  S.level = (S.lv && S.lv[g]) || 'easy'; save(); go('setup', {game: g}); };          // each game remembers its own level
+  S.level = (S.lv && S.lv[g]) || 'easy'; if (S.level === 'medium' && !(GAMES[g].lv && GAMES[g].lv.length === 3)) S.level = 'easy'; save(); go('setup', {game: g}); };          // each game remembers its own level
 A.bigText = () => { S.big = !S.big; save(); applyBig(); render(); };
 A.mute = () => {
   if (S.mute) { S.mute = false; S.music = true; } else if (S.music) S.music = false; else S.mute = true;   // music and effects, then effects only, then silent
