@@ -2700,7 +2700,7 @@ const GAMES = {
   quick: {t:'Quick draw', min:2, max:5, lv:['Tap when the screen says go','Watch out for false starts']}
 };
 
-const VERSION = '3.0'; // bump this with each change, and the cache name in sw.js
+const VERSION = '3.1'; // bump this with each change, and the cache name in sw.js
 
 /* ---------- storage ---------- */
 const KEY = 'pass-the-phone-v1';
@@ -2710,7 +2710,7 @@ const store = {
   set(v){ try { window.localStorage.setItem(KEY, v); } catch (e) { memStore = v; } }
 };
 const blank = () => ({v:1, santa:{people:[], limit:'', pin:'', draws:[]}, extras:[], selected:null, lastPlayers:[],
-  level:'easy', lv:{}, recent:[], big:false, timer:120, cat:'any', mute:false, music:true, impAll:'off', numOne:false, cupSpeed:'easy', scores:{imp:{}, who:{}}, theme:'xmas', tally:{}});
+  level:'easy', lv:{}, recent:[], big:false, timer:120, cat:'any', mute:false, music:true, impAll:'off', impStart:true, numOne:false, cupSpeed:'easy', scores:{imp:{}, who:{}}, theme:'xmas', tally:{}});
 function load(){
   try { const r = JSON.parse(store.get()); if (r && r.v === 1 && r.santa) { const o = Object.assign(blank(), r); if (!o.tally || o.tally.elves !== undefined) o.tally = {}; if (!THEMES[o.theme]) o.theme = 'xmas'; return o; } } catch (e) {}
   return blank();
@@ -3334,7 +3334,9 @@ V.setup = () => {
     `<p class="muted">${S.numOne ? 'Each guesser gets a single guess. Get it wrong and you are out. If nobody finds the number, the chooser wins.' : 'Guessing goes round and round until the number is found.'}</p></section>`;
   if (view.game === 'imp') h += `<section><h2>Twist</h2><select data-chg="impAll" aria-label="Everyone is the imposter">` +
     [['off', 'One imposter, as normal'], ['rare', 'Now and then, everyone is the imposter'], ['on', 'Everyone is the imposter, every round']].map(o => `<option value="${o[0]}"${S.impAll === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('') +
-    `</select><p class="muted">${S.impAll === 'rare' ? 'About one round in eight, nobody gets the word. Nobody is told.' : S.impAll === 'on' ? 'Nobody gets the word, and everyone thinks they are the only one.' : 'Off. Turn it on for surprise rounds where nobody gets the word.'}</p></section>`;
+    `</select><p class="muted">${S.impAll === 'rare' ? 'About one round in eight, nobody gets the word. Nobody is told.' : S.impAll === 'on' ? 'Nobody gets the word, and everyone thinks they are the only one.' : 'Off. Turn it on for surprise rounds where nobody gets the word.'}</p></section>` +
+    `<section><h2>Can the imposter start?</h2><div class="seg">${[[1, 'Yes'], [0, 'No']].map(o => `<button class="${!!S.impStart === !!o[0] ? 'on' : ''}" data-act="impStart" data-k="${o[0]}" aria-pressed="${!!S.impStart === !!o[0]}">${o[1]}</button>`).join('')}</div>` +
+    `<p class="muted">${S.impStart ? 'Anyone can be picked to start the talking, the imposter too.' : 'The imposter is never picked to start. Everyone will know that whoever starts is safe.'}</p></section>`;
   if (view.game === 'imp' || view.game === 'char' || view.game === 'hang') h += `<section><h2>Category</h2><select data-chg="cat" aria-label="Category"><option value="any">Any category</option>` +
     Object.keys(WORDS).map(c => `<option${S.cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('') + `</select></section>`;
   if (view.game === 'imp' || view.game === 'wolf' || view.game === 'spy') h += `<section><h2>Talking time</h2><select data-chg="timer" aria-label="Talking time">` +
@@ -4068,7 +4070,9 @@ function startGame(type, players){
     // in a twist round every player needs a different vague clue: the usual one, then facts that do not give the word away
     const vague = shuffle([e[2]].concat(impClues(e, players.length + 2).slice(2)).slice(0, players.length));
     let ci = 0;
-    G = {type, players, word: e[0], imp, all, starter: players[rnd(players.length)], scored: false,
+    // The imposter can be kept from starting the talking. When everyone is the imposter there is nobody to leave out.
+    const canStart = S.impStart || all ? players : players.filter((_, i) => i !== imp);
+    G = {type, players, word: e[0], imp, all, starter: canStart[rnd(canStart.length)], scored: false,
       L: {t:'Imposter', who:'imposter', secret:'The word', key:'imp', talk:'Go around the circle. Each player says one thing about the word without giving it away.'},
       cards: players.map((name, i) => ({name, html: all || i === imp
         ? `<p class="tag bad">You are the imposter</p><p class="lead">You do not get the word. Your clue is</p><p class="big sm">${esc(all ? vague[i % vague.length] : e[2])}</p><p class="muted">Blend in, and try to work out the word.</p>`
@@ -4270,6 +4274,7 @@ A.delExtra = el => { const n = pool()[+el.dataset.i]; S.extras = S.extras.filter
   if (!S.extras.length) view.edit = false; save(); render(); };
 A.level = el => { S.level = el.dataset.l; (S.lv || (S.lv = {}))[view.game] = S.level; save(); render(); };
 A.start = () => { const players = selected(); if (players.length < GAMES[view.game].min || players.length > (GAMES[view.game].max || 99)) return; S.lastPlayers = players.slice(); S.recent = [view.game].concat((S.recent || []).filter(x => x !== view.game)).slice(0, 3); save(); startGame(view.game, players); };
+A.impStart = el => { S.impStart = el.dataset.k === '1'; save(); render(); };
 A.again = () => startGame(G.type, G.players);
 
 // clock
