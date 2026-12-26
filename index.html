@@ -291,10 +291,10 @@ label.field input{font-weight:400}
   box-shadow:var(--glow-1) var(--accent-glow); opacity:0; pointer-events:none; transition:opacity .2s;
 }
 #toast.show{opacity:1}
-/* a phone that has been turned on its side cannot fit the games, so it says so. Only a small touch screen counts as a phone:
+/* a phone that has been turned on its side cannot fit the games, so it says so (except Who am I?, which has its own sideways layout). Only a small touch screen counts as a phone:
    an iPad is never this short, a short desktop window has a mouse, and min-width keeps it away when a keyboard squashes an upright phone. */
 @media (orientation:landscape) and (min-width:480px) and (max-width:960px) and (max-height:500px) and (hover:none) and (pointer:coarse){
-  body::after{content:"Turn the phone upright to play"; position:fixed; inset:0; z-index:30; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center;
+  body:not([data-view=who])::after{content:"Turn the phone upright to play"; position:fixed; inset:0; z-index:30; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center;
     background:var(--bg); color:var(--ink); font-family:var(--font); font-size:1.6rem; font-weight:800; text-shadow:0 0 22px var(--accent-glow)}
 }
 
@@ -601,6 +601,21 @@ label.field input{font-weight:400}
 #heldw{display:block; max-width:100%; font-family:var(--font); font-size:3rem; line-height:1.08; font-weight:800; letter-spacing:-.01em; text-align:center; text-wrap:balance; color:var(--ink)}
 .bigpair .btn{min-height:84px; font-size:1.35rem}
 @media (hover:hover) and (pointer:fine){.picklist button.row:hover:not(:disabled){border-color:var(--accent)}}
+/* Who am I? on a phone held sideways: the word gets the whole width, with the question count in the header and the buttons in one row below */
+@media (orientation:landscape) and (min-width:480px) and (max-width:960px) and (max-height:500px) and (hover:none) and (pointer:coarse){
+  body[data-view=who] #app{max-width:none; padding:0 max(var(--pad),env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left))}
+  body[data-view=who] .top{padding:calc(8px + env(safe-area-inset-top)) 0 8px}
+  body[data-view=who] main{gap:10px; position:relative}
+  body[data-view=who] .top:has(+main .held) h1{visibility:hidden}
+  body[data-view=who] main:has(.held) .head .tag{position:absolute; left:50%; top:-54px; transform:translateX(-50%); margin:0!important; white-space:nowrap; max-width:calc(100% - 190px); overflow:hidden; text-overflow:ellipsis}
+  body[data-view=who] .held{height:calc(100dvh - 146px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  body[data-view=who] main:has(.held) .side{display:grid; grid-template-columns:1fr 2fr; gap:10px}
+  body[data-view=who] main:has(.held) .side .btn{min-height:56px; font-size:1.1rem; padding:6px 10px; margin:0}
+  body[data-view=who] main:has(.held) .side .muted{display:none}
+  body[data-view=who] .handoff{gap:8px; padding:0}
+  body[data-view=who] main:has(.tell) .duo{display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start}
+  body[data-view=who] main:has(.tell) .side{display:flex; flex-direction:column; gap:12px}
+}
 @media (min-width:744px) and (min-height:500px){
   .tell{gap:18px}
   .tell .big{font-size:4.2rem}
@@ -2509,29 +2524,39 @@ const TOD = {
   }
 };
 
+// Every answer is one particular person or character, never just a job or an animal. Easy is characters children know; Hard is real people, legends and books or films.
 const WHO = {
-  easy: ['Santa','A pirate','An astronaut','A firefighter','A dinosaur','A mermaid','A kiwi bird','A snowman','A princess','A wizard',
-    'A robot','A lion','A teacher','A reindeer','A superhero','A dragon','A farmer','A penguin','The tooth fairy','A shark','An elf','A clown',
-    'A doctor','A chef','A police officer','A pilot','A builder','A dentist','A vet','A postie','A bus driver','A lifeguard','A ballerina','A footballer',
-    'A rugby player','A magician','A king','A queen','A knight','A fairy','A giant','A witch','A ghost','A vampire','A mummy','A zombie','An alien','A unicorn',
-    'A monkey','An elephant','A giraffe','A kangaroo','A koala','A crocodile','A dolphin','A whale','An octopus','A butterfly','A bee','A spider','A frog',
-    'A rabbit','A cat','A dog','A horse','A cow','A sheep','A pig','A chicken','A duck','An owl','A parrot','A tiger','A zebra','A hippo','A polar bear',
-    'A panda','A sloth','A hedgehog','A snail','A tortoise','A T. rex','The Easter Bunny','Cinderella','Snow White','Little Red Riding Hood','Goldilocks',
-    'Pinocchio','Peter Pan','Robin Hood','Humpty Dumpty','The Gingerbread Man','The Big Bad Wolf','Jack Frost','A scarecrow','A cowboy','A ninja','A baby',
-    'A grandma','A baker','A train driver','A gardener','A scientist','A singer','A zookeeper','A cheerleader'],
-  hard: ['Cleopatra','Albert Einstein','William Shakespeare','Leonardo da Vinci','Sir Edmund Hillary','Neil Armstrong','Queen Victoria','Kate Sheppard',
-    'Marie Curie','Captain Cook','Ernest Rutherford','Julius Caesar','Isaac Newton','Charles Darwin','Galileo','Mozart','Beethoven','Vincent van Gogh',
-    'Pablo Picasso','Michelangelo','Florence Nightingale','Joan of Arc','Queen Elizabeth the First','King Henry the Eighth','Napoleon','Alexander the Great',
-    'Tutankhamun','Christopher Columbus','Marco Polo','Abraham Lincoln','George Washington','Winston Churchill','Nelson Mandela','Mahatma Gandhi',
-    'Martin Luther King Jr','Rosa Parks','Amelia Earhart','The Wright brothers','Thomas Edison','Alexander Graham Bell','Charles Dickens','Jane Austen',
-    'Agatha Christie','Beatrix Potter','Hans Christian Andersen','Charlie Chaplin','Elvis Presley','Harry Houdini','Pelé','Muhammad Ali','Jonah Lomu',
-    'Sir Peter Blake','Jean Batten','Dame Whina Cooper','Katherine Mansfield','Tenzing Norgay','Yuri Gagarin','Captain Scott','Ernest Shackleton','Blackbeard',
-    'King Arthur','Merlin','Sherlock Holmes','Dracula','Frankenstein\'s monster','Zeus','Hercules','Medusa','Thor','Māui','King Midas','Aladdin',
-    'Long John Silver','Robinson Crusoe','Ebenezer Scrooge','Oliver Twist','Alice in Wonderland','The Mad Hatter',
-    'A Viking','A lighthouse keeper','A news reader','An Olympic swimmer','A weather forecaster','A sheep shearer','A Roman gladiator','A court jester',
-    'A samurai','A pharaoh','A deep-sea diver','A beekeeper','An auctioneer','A tightrope walker','A ventriloquist','A mountain guide','A referee',
-    'A librarian','A taxi driver','An orchestra conductor','A lion tamer','A chimney sweep','A town crier','A stunt double','A mime artist','A ski instructor',
-    'A park ranger','A food critic','A customs officer','A detective','A spy','A lollipop person']
+  easy: ['Santa Claus','Mrs Claus','Rudolph the Red-Nosed Reindeer','Frosty the Snowman','The Grinch','Jack Frost','The Easter Bunny','The Tooth Fairy',
+    'The Gingerbread Man','Spider-Man','Batman','Superman','Wonder Woman','The Hulk','Iron Man','Captain America','Black Panther','Robin','The Joker',
+    'Elsa','Anna','Olaf','Moana','Maui','Simba','Nemo','Dory','Buzz Lightyear','Woody','Lightning McQueen','Stitch','Mickey Mouse','Minnie Mouse',
+    'Donald Duck','Goofy','Dumbo','Bambi','Baloo','Mowgli','Cinderella','Snow White','Sleeping Beauty','Rapunzel','Belle','The Beast',
+    'Ariel the Little Mermaid','Aladdin','The Genie','Jasmine','Mulan','Pinocchio','Peter Pan','Tinker Bell','Captain Hook','Little Red Riding Hood',
+    'The Big Bad Wolf','Goldilocks','Humpty Dumpty','Jack from Jack and the Beanstalk','Hansel and Gretel','Rumpelstiltskin','Puss in Boots','Robin Hood',
+    'The Pied Piper','Shrek','Donkey from Shrek','Princess Fiona','Gru','A Minion','Po the Kung Fu Panda','Hiccup','Toothless','Paddington Bear',
+    'Winnie-the-Pooh','Tigger','Eeyore','Piglet','The Gruffalo','The Very Hungry Caterpillar','Hairy Maclary','The Cat in the Hat','Bluey','Bingo',
+    'Peppa Pig','George Pig','Chase from Paw Patrol','Marshall from Paw Patrol','Thomas the Tank Engine','Bob the Builder','Fireman Sam','Postman Pat',
+    'Dora the Explorer','SpongeBob SquarePants','Patrick Star','Scooby-Doo','Shaggy','Bugs Bunny','Tom from Tom and Jerry','Garfield','Snoopy','Mario',
+    'Luigi','Princess Peach','Bowser','Yoshi','Sonic the Hedgehog','Pikachu','Pac-Man','Steve from Minecraft','A Creeper from Minecraft','Harry Potter',
+    'Hermione Granger','Hagrid','Dobby','Willy Wonka','Charlie Bucket','Matilda','Miss Trunchbull','The BFG','Mary Poppins','Barbie','Ken','Yoda',
+    'Chewbacca','R2-D2','Darth Vader','King Kong','Godzilla','Elmo','Cookie Monster','Kermit the Frog','Miss Piggy'],
+  hard: ['Cleopatra','Julius Caesar','Tutankhamun','Alexander the Great','Napoleon','Joan of Arc','Queen Victoria','Queen Elizabeth the First',
+    'Queen Elizabeth the Second','King Henry the Eighth','Genghis Khan','Boudicca','Spartacus','Princess Diana','Abraham Lincoln','George Washington',
+    'Winston Churchill','Nelson Mandela','Mahatma Gandhi','Martin Luther King Jr','Rosa Parks','Florence Nightingale','Mother Teresa','Anne Frank',
+    'Albert Einstein','Isaac Newton','Marie Curie','Charles Darwin','Galileo','Thomas Edison','Alexander Graham Bell','Nikola Tesla','Stephen Hawking',
+    'Archimedes','The Wright brothers','David Attenborough','Jane Goodall','Steve Irwin','Steve Jobs','Neil Armstrong','Buzz Aldrin','Yuri Gagarin',
+    'Amelia Earhart','Christopher Columbus','Marco Polo','Captain Cook','Captain Scott','Ernest Shackleton','Tenzing Norgay','Blackbeard','Harry Houdini',
+    'William Shakespeare','Charles Dickens','Jane Austen','Agatha Christie','Roald Dahl','Beatrix Potter','Hans Christian Andersen','J.R.R. Tolkien',
+    'Dr Seuss','Leonardo da Vinci','Michelangelo','Vincent van Gogh','Pablo Picasso','Frida Kahlo','Mozart','Beethoven','Elvis Presley','Michael Jackson',
+    'Freddie Mercury','John Lennon','David Bowie','Bob Marley','Madonna','Elton John','Taylor Swift','Beyoncé','Ed Sheeran','Adele','Lady Gaga',
+    'Charlie Chaplin','Marilyn Monroe','Audrey Hepburn','Walt Disney','Bruce Lee','Robin Williams','Dwayne Johnson','Tom Cruise','Gordon Ramsay',
+    'Oprah Winfrey','Mr Bean','Muhammad Ali','Pelé','Usain Bolt','Serena Williams','Roger Federer','Michael Jordan','Lionel Messi','Cristiano Ronaldo',
+    'David Beckham','Tiger Woods','Simone Biles','Michael Phelps','Sir Edmund Hillary','Kate Sheppard','Ernest Rutherford','Jean Batten',
+    'Dame Whina Cooper','Katherine Mansfield','Sir Peter Blake','Jonah Lomu','Richie McCaw','Dan Carter','Dame Valerie Adams','Dame Lisa Carrington',
+    'Lorde','Sir Peter Jackson','Taika Waititi','Margaret Mahy','Burt Munro','Phar Lap','King Arthur','Merlin','Zeus','Hercules','Medusa','Thor','Loki',
+    'Māui','King Midas','Achilles','Cupid','Sherlock Holmes','Dracula','Frankenstein\'s monster','Ebenezer Scrooge','Oliver Twist','Alice in Wonderland',
+    'The Mad Hatter','Long John Silver','Robinson Crusoe','Romeo','Juliet','Hamlet','Zorro','Tarzan','James Bond','Indiana Jones','Jack Sparrow',
+    'Gandalf','Frodo Baggins','Gollum','Bilbo Baggins','Katniss Everdeen','Professor Dumbledore','Lord Voldemort','The Terminator','Homer Simpson',
+    'Forrest Gump']
 };
 
 const GIFTS = [['🧸','Teddy'],['🚲','Bike'],['🎸','Guitar'],['⚽','Football'],['🎮','Video game'],['📚','Books'],['🧦','Socks'],['🪁','Kite'],
@@ -2700,7 +2725,7 @@ const GAMES = {
   quick: {t:'Quick draw', min:2, max:5, lv:['Tap when the screen says go','Watch out for false starts']}
 };
 
-const VERSION = '3.1'; // bump this with each change, and the cache name in sw.js
+const VERSION = '3.2'; // bump this with each change, and the cache name in sw.js
 
 /* ---------- storage ---------- */
 const KEY = 'pass-the-phone-v1';
@@ -3054,6 +3079,7 @@ function render(fresh){
   const keep = fresh ? [] : ['skyfx', 'balfx'].map(id => document.getElementById(id)).filter(Boolean);
   const f = document.activeElement, was = !fresh && f && f !== document.body && app.contains(f) && f.dataset ? {id: f.id, down: f.dataset.down, act: f.dataset.act, i: f.dataset.i, k: f.dataset.k, n: f.dataset.n, at: f.getBoundingClientRect()} : null;
   app.querySelectorAll('.shelf').forEach(s => { shelfX[s.dataset.k] = s.scrollLeft / shelfPitch(s); });      // only the home screen has shelves: each stays where it was scrolled to, whatever redraws the page
+  document.body.dataset.view = view.n;              // the stylesheet lets some screens be used with the phone on its side
   app.innerHTML = V[view.n]();
   keep.forEach(o => { const nw = document.getElementById(o.id); if (nw) { Array.from(nw.attributes).forEach(a => o.setAttribute(a.name, a.value)); nw.replaceWith(o); } });
   // a button that is asking "are you sure?" keeps asking if the screen is redrawn underneath it (a countdown, say)
@@ -3489,7 +3515,7 @@ V.who = () => {
   let b;
   if (view.ph === 'ready') b = `<div class="center handoff"><p class="lead">Next up</p><p class="big">${esc(name)}</p>` +
     `<p class="lead how">Tap start, then hold the phone on your forehead with the screen facing out. No peeking.</p>` +
-    `<p class="muted">Ask yes or no questions to work out who you are. You get 20.</p></div><button class="btn" data-act="whoStart">Start</button>`;
+    `<p class="muted">Ask yes or no questions to work out who you are. You get 20. The phone can be upright or sideways.</p></div><button class="btn" data-act="whoStart">Start</button>`;
   else if (view.ph === 'count') b = frame(`<p class="tag">Phone on your forehead, ${esc(name)}</p>`, heldWord(view.c), '', 'free');
   else if (view.ph === 'show') b = frame(`<p class="tag">${view.q >= 20 ? 'That is 20 questions. One last guess.' : `Question ${view.q} of 20`}</p>`, heldWord(id),
     `<button class="btn alt" data-act="whoQ" ${view.q >= 20 ? 'disabled' : ''}>Count a question</button>` +
