@@ -758,8 +758,10 @@ label.field input{font-weight:400}
 .lane{position:relative; border-left:1px dashed rgba(244,246,255,.14)}
 .lane:first-child{border-left:0}
 .rocket svg,.rkrow svg{display:block; width:100%; height:100%}
-.rkrow .rkp{flex:none; width:34px; height:50px; margin-right:12px}
-.rkrow>span:nth-child(2){flex:1}
+.rkrow .rkp{width:34px; height:50px}
+.rkrow{display:grid; grid-template-columns:34px 1fr; gap:6px 14px; align-items:center}
+.rkrow .rkp{grid-row:1/3; margin:0}
+.rkrow select{grid-column:2; width:100%; font-size:1rem}
 .rocket{position:absolute; left:0; top:0; z-index:2; width:30px; height:44px; opacity:0; will-change:transform; pointer-events:none}
 #skyfx{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
 /* a height marker: a white dot ringed in the player's colour, with the height under it. Its halo is a layer of its own, so only opacity moves. */
@@ -2728,7 +2730,7 @@ const GAMES = {
   quick: {t:'Quick draw', min:2, max:5, lv:['Tap when the screen says go','Watch out for false starts']}
 };
 
-const VERSION = '3.3'; // bump this with each change, and the cache name in sw.js
+const VERSION = '3.4'; // bump this with each change, and the cache name in sw.js
 
 /* ---------- storage ---------- */
 const KEY = 'pass-the-phone-v1';
@@ -3357,8 +3359,9 @@ V.setup = () => {
   if (view.game === 'grinch') h += `<section><h2>Theme</h2><div class="seg four">${Object.keys(THEMES).map(k => `<button class="${S.theme === k ? 'on' : ''}" data-act="theme" data-k="${k}" aria-pressed="${S.theme === k}">${THEMES[k].t}</button>`).join('')}</div>` +
     `<p class="muted">${(t => `${t.Crew} guard what is ${t.place}. One of them is secretly ${t.thief}.`)(THEMES[S.theme])}</p></section>`;
   if (view.game === 'fire' && sel.length) h += `<section><h2>Rockets</h2><div class="list">${sel.slice(0, g.max).map((n, i) => { const k = rocketOf(n, i);
-      return `<button class="row rkrow" style="--pc:${COL[i]}" data-act="rocket" data-i="${i}" aria-label="${esc(n)}: ${ROCKETS[k][0]}. Tap to change"><span class="rkp">${rocketSvg(k)}</span><span>${esc(n)}</span><span class="st">${ROCKETS[k][0]}</span></button>`; }).join('')}</div>` +
-    `<p class="muted">Tap a rocket to change it. It makes no difference to how high it flies.</p></section>`;
+      const opt = (ks, t) => `<optgroup label="${t}">${ks.map(x => `<option value="${x}"${x === k ? ' selected' : ''}>${ROCKETS[x][0]}</option>`).join('')}</optgroup>`;
+      return `<div class="row rkrow" style="--pc:${COL[i]}"><span class="rkp">${rocketSvg(k)}</span><span>${esc(n)}</span><select id="rks${i}" data-chg="rocket" data-i="${i}" aria-label="Rocket for ${esc(n)}">${opt(RKEYS.slice(0, REAL_ROCKETS), 'Rockets')}${opt(RKEYS.slice(REAL_ROCKETS), 'Sci-fi ships')}</select></div>`; }).join('')}</div>` +
+    `<p class="muted">Pick a rocket or a sci-fi ship for each player. It makes no difference to how high it flies.</p></section>`;
   if (view.game === 'cups') h += `<section><h2>Speed</h2><select data-chg="cupSpeed" aria-label="Speed">` +
     [['easy', 'Easy: 3 cups, nice and slow'], ['hard', 'Hard: 4 cups, quicker'], ['super', 'Super fast: 5 cups, a blur']].map(o => `<option value="${o[0]}"${S.cupSpeed === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('') + `</select></section>`;
   if (view.game === 'num') h += `<section><h2>Guesses</h2><select data-chg="numOne" aria-label="How many guesses"><option value="0"${S.numOne ? '' : ' selected'}>Keep guessing until it is found</option>` +
@@ -3928,7 +3931,7 @@ function fireNew(){
   G.h = G.players.map((_, i) => pool[i]); G.st = G.players.map(() => 0); G.done = false; G.climb = false; G.shape = shuffle(SHAPES);
   Object.assign(FW, {p: [], tc: -1, end: -1, show: 0, showN: 0, amb: .6, lastLaunch: 0, lit: 0, rk: G.players.map(() => ({ph: 'pad', t: 0, phi: Math.random() * 6.283, lx: null, ly: null}))}); G.round = (G.round || 0) + 1;
 }
-// Six rockets, drawn as small pictures that point straight up with the engine at the bottom. Each wears its player's colour.
+// Six rockets and six sci-fi ships, drawn as small pictures that point straight up with the engine at the bottom. Each wears its player's colour.
 // They share one box, 60 by 88, and differ only in looks: height is still pure luck.
 const ROCKETS = {
   booster: ['Space booster', '<path d="M24 74l-9 11h9zM36 74l9 11h-9z" fill="#5C6785"/><path d="M23 22Q23 6 30 2Q37 6 37 22V80H23z" fill="#F4F7FF"/><path d="M32 3Q37 8 37 22V80H32z" fill="#000" opacity=".13"/><path d="M23 36h14v7H23z" fill="#28304E"/><path d="M17 37h6v4h-6zM37 37h6v4h-6z" fill="#8E9AB8"/><path d="M23 48h14v5H23z" fill="var(--pc)"/><path d="M23 74h14v6H23z" fill="#28304E"/><path d="M24 80h4l1 5h-6zM32 80h4l1 5h-6z" fill="#8E9AB8"/>'],
@@ -3936,9 +3939,16 @@ const ROCKETS = {
   shuttle: ['Space shuttle', '<path d="M22 20Q22 7 30 2Q38 7 38 20V72H22z" fill="#D9772B"/><path d="M12 32q3-8 6 0v46h-6zM42 32q3-8 6 0v46h-6z" fill="#F4F7FF"/><path d="M11 78h8l1 6h-10zM41 78h8l1 6h-10z" fill="#8E9AB8"/><path d="M30 20Q37 25 37 38V56L52 74V79H8V74L23 56V38Q23 25 30 20z" fill="#F4F7FF"/><path d="M8 74h44v5H8z" fill="#28304E"/><path d="M26 32h8l1.500 5h-11z" fill="#28304E"/><path d="M28 52h4v27h-4z" fill="var(--pc)"/><path d="M24 79h5l1 6h-7zM31 79h5l1 6h-7z" fill="#5C6785"/>'],
   stick: ['Party rocket', '<path d="M28.500 50h3v37h-3z" fill="#B98A52"/><path d="M19 24h22v40H19z" fill="#FFF6DC"/><path d="M19 34l22-10v9L19 43zM19 51l22-10v9L19 60zM25 64l16-7v7z" fill="var(--pc)"/><path d="M35 24h6v40h-6z" fill="#000" opacity=".14"/><path d="M14 26L30 3l16 23z" fill="var(--pc)"/><path d="M30 3l16 23H34z" fill="#000" opacity=".16"/><path d="M30 8l1.800 4.200 4.500.4-3.400 3 1 4.400-3.900-2.400-3.900 2.400 1-4.400-3.400-3 4.500-.4z" fill="#FFF6DC"/>'],
   saucer: ['Flying saucer', '<path d="M30 28v-9" stroke="#C9D2EA" stroke-width="2.500"/><circle cx="30" cy="17" r="3.500" fill="var(--pc)"/><path d="M15 52Q15 27 30 27Q45 27 45 52z" fill="#A9ECFF"/><ellipse cx="30" cy="44" rx="7.500" ry="9" fill="#6FDB62"/><ellipse cx="27" cy="43" rx="2" ry="3" fill="#12182E"/><ellipse cx="33" cy="43" rx="2" ry="3" fill="#12182E"/><path d="M19 48Q19 33 27 30" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round" opacity=".8"/><ellipse cx="30" cy="58" rx="29" ry="11" fill="#C9D2EA"/><path d="M1 58a29 11 0 0 0 58 0z" fill="#8E9AB8"/><circle cx="10" cy="60" r="3" fill="var(--pc)"/><circle cx="23" cy="63.500" r="3" fill="var(--pc)"/><circle cx="37" cy="63.500" r="3" fill="var(--pc)"/><circle cx="50" cy="60" r="3" fill="var(--pc)"/><path d="M21 68h18l-3 14H24z" fill="#5C6785"/>'],
-  shark: ['Rocket shark', '<path d="M18 44L3 62l17-3zM42 44l15 18-17-3z" fill="#5F86B8"/><path d="M22 70L10 86l20-7 20 7-12-16z" fill="#5F86B8"/><path d="M30 2Q46 20 43 50Q41 66 36 79H24Q19 66 17 50Q14 20 30 2z" fill="#86AEDD"/><path d="M30 28Q39 34 37 54Q35 66 32 79H28Q25 66 23 54Q21 34 30 28z" fill="#F4F7FF"/><path d="M21 27Q30 37 39 27L37 35 34 31.500 32 37 30 33 28 37 26 31.500 23 35z" fill="#B3202B"/><path d="M22 28l3 4 2.500-1.600L30 34l2.500-3.600L35 32l3-4Q30 36 22 28z" fill="#fff"/><circle cx="23.500" cy="20" r="3.200" fill="#fff"/><circle cx="36.500" cy="20" r="3.200" fill="#fff"/><circle cx="24" cy="19.600" r="1.600" fill="#12182E"/><circle cx="36" cy="19.600" r="1.600" fill="#12182E"/><path d="M19 60h22l-1.500 6h-19z" fill="var(--pc)"/><path d="M25 79h10l2 6H23z" fill="#5C6785"/>']
+  shark: ['Rocket shark', '<path d="M18 44L3 62l17-3zM42 44l15 18-17-3z" fill="#5F86B8"/><path d="M22 70L10 86l20-7 20 7-12-16z" fill="#5F86B8"/><path d="M30 2Q46 20 43 50Q41 66 36 79H24Q19 66 17 50Q14 20 30 2z" fill="#86AEDD"/><path d="M30 28Q39 34 37 54Q35 66 32 79H28Q25 66 23 54Q21 34 30 28z" fill="#F4F7FF"/><path d="M21 27Q30 37 39 27L37 35 34 31.500 32 37 30 33 28 37 26 31.500 23 35z" fill="#B3202B"/><path d="M22 28l3 4 2.500-1.600L30 34l2.500-3.600L35 32l3-4Q30 36 22 28z" fill="#fff"/><circle cx="23.500" cy="20" r="3.200" fill="#fff"/><circle cx="36.500" cy="20" r="3.200" fill="#fff"/><circle cx="24" cy="19.600" r="1.600" fill="#12182E"/><circle cx="36" cy="19.600" r="1.600" fill="#12182E"/><path d="M19 60h22l-1.500 6h-19z" fill="var(--pc)"/><path d="M25 79h10l2 6H23z" fill="#5C6785"/>'],
+  // sci-fi ships, all our own designs
+  fighter: ['Star fighter', '<path d="M25 46L4 30l1 34 20 8zM35 46l21-16-1 34-20 8z" fill="#8E9AB8"/><path d="M4 30l5 4-1 31-3-1zM56 30l-5 4 1 31 3-1z" fill="var(--pc)"/><path d="M3 18h3v18H3zM54 18h3v18h-3z" fill="#5C6785"/><path d="M30 2Q38 18 39 44L36 78H24L21 44Q22 18 30 2z" fill="#E6EBFA"/><path d="M30 2Q38 18 39 44L36 78H31z" fill="#000" opacity=".15"/><path d="M30 24Q35 32 34 44H26Q25 32 30 24z" fill="#2A6FDB"/><path d="M29 29q-2 5-1.500 11" stroke="#fff" stroke-width="1.800" fill="none" stroke-linecap="round" opacity=".8"/><path d="M27 50h6v22h-6z" fill="var(--pc)"/><path d="M23 78h6l1 6h-8zM31 78h6l1 6h-8z" fill="#5C6785"/>'],
+  time: ['Time capsule', '<path d="M17 66L8 84h8l8-14zM43 66l9 18h-8l-8-14z" fill="#8A5A2B"/><path d="M12 34Q12 12 30 12Q48 12 48 34V64Q48 74 38 76H22Q12 74 12 64z" fill="#C98F3C"/><path d="M38 14Q48 19 48 34V64Q48 74 38 76z" fill="#000" opacity=".16"/><path d="M28.500 2h3v11h-3z" fill="#8A5A2B"/><circle cx="30" cy="4" r="4" fill="var(--pc)"/><circle cx="30" cy="36" r="14" fill="#8A5A2B"/><circle cx="30" cy="36" r="11" fill="#FFF6DC"/><path d="M30 27v2.500M30 42.500V45M21 36h2.500M36.500 36H39" stroke="#8A5A2B" stroke-width="2"/><path d="M30 29.500V36l5 3.500" stroke="#12182E" stroke-width="2.400" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 56h36v6H12z" fill="var(--pc)"/><circle cx="17" cy="69" r="1.600" fill="#FFF6DC"/><circle cx="30" cy="70" r="1.600" fill="#FFF6DC"/><circle cx="43" cy="69" r="1.600" fill="#FFF6DC"/><path d="M23 76h14l3 9H20z" fill="#5C6785"/>'],
+  bug: ['Alien bug ship', '<path d="M20 22Q4 14 8 2Q14 12 25 16zM40 22Q56 14 52 2Q46 12 35 16z" fill="#3E9B55"/><path d="M18 42Q-1 44 3 74Q12 58 22 60zM42 42Q61 44 57 74Q48 58 38 60z" fill="#8CF0A8" opacity=".75"/><path d="M30 10Q46 16 43 44Q41 66 34 80H26Q19 66 17 44Q14 16 30 10z" fill="#4DB868"/><path d="M36 13Q45 22 43 44Q41 66 34 80H31Q40 50 36 13z" fill="#000" opacity=".17"/><path d="M19 44h22M20 54h20M22 64h16" stroke="#1F5C33" stroke-width="2.600"/><ellipse cx="23" cy="26" rx="4.500" ry="7" transform="rotate(18 23 26)" fill="var(--pc)"/><ellipse cx="37" cy="26" rx="4.500" ry="7" transform="rotate(-18 37 26)" fill="var(--pc)"/><circle cx="22" cy="23" r="1.500" fill="#fff"/><circle cx="36" cy="23" r="1.500" fill="#fff"/><path d="M25 80h10l2 5H23z" fill="#1F5C33"/>'],
+  robot: ['Jet robot', '<path d="M28.700 4h2.600v8h-2.600z" fill="#8E9AB8"/><circle cx="30" cy="4" r="3.400" fill="var(--pc)"/><path d="M16 11h28q3 0 3 3v14q0 3-3 3H16q-3 0-3-3V14q0-3 3-3z" fill="#C9D2EA"/><path d="M18 15h24v11H18z" fill="#12182E"/><circle cx="24" cy="20.500" r="3" fill="var(--pc)"/><circle cx="36" cy="20.500" r="3" fill="var(--pc)"/><path d="M25 31h10v4H25z" fill="#5C6785"/><path d="M9 37h6v22H9zM45 37h6v22h-6z" fill="#8E9AB8"/><circle cx="12" cy="62" r="4" fill="var(--pc)"/><circle cx="48" cy="62" r="4" fill="var(--pc)"/><path d="M15 35h30v27H15z" fill="#C9D2EA"/><path d="M37 35h8v27h-8zM39 11h5q3 0 3 3v14q0 3-3 3h-5z" fill="#000" opacity=".13"/><path d="M20 40h20v10H20z" fill="#28304E"/><path d="M22 47l4-4 4 3 4-4 4 3" stroke="#6FDB62" stroke-width="1.800" fill="none"/><circle cx="23" cy="56" r="2" fill="#E5484D"/><circle cx="30" cy="56" r="2" fill="#FFD23F"/><circle cx="37" cy="56" r="2" fill="#6FDB62"/><path d="M19 62h8v14h-8zM33 62h8v14h-8z" fill="#8E9AB8"/><path d="M17 76h12l1 8H16zM31 76h12l1 8H30z" fill="#5C6785"/>'],
+  freight: ['Cargo hauler', '<path d="M27 20h6v60h-6z" fill="#5C6785"/><path d="M20 20Q20 4 30 4Q40 4 40 20z" fill="#C9D2EA"/><path d="M23 14Q24 8 30 8Q36 8 37 14z" fill="#2A6FDB"/><path d="M8 24h18v14H8zM34 41h18v14H34z" fill="var(--pc)"/><path d="M34 24h18v14H34zM8 41h18v14H8z" fill="#B98A52"/><path d="M12 24v14M17 24v14M22 24v14M38 24v14M43 24v14M48 24v14M12 41v14M17 41v14M22 41v14M38 41v14M43 41v14M48 41v14" stroke="#000" stroke-width="1.500" opacity=".28"/><path d="M12 60h36l4 14H8z" fill="#8E9AB8"/><path d="M10 67h40l1 3.500H9z" fill="#FFD23F"/><path d="M11 74h10l2 10H9zM25 74h10l2 10H23zM39 74h10l2 10H37z" fill="#5C6785"/>'],
+  ring: ['Ring explorer', '<ellipse cx="30" cy="42" rx="26.500" ry="11" fill="none" stroke="#8E9AB8" stroke-width="6"/><path d="M30 2Q37 9 37 22V74H23V22Q23 9 30 2z" fill="#F4F7FF"/><path d="M32 4Q37 10 37 22V74H32z" fill="#000" opacity=".14"/><path d="M26 16h8v6h-8z" fill="#2A6FDB"/><path d="M23 27h14v4H23z" fill="var(--pc)"/><path d="M3.500 42a26.500 11 0 0 0 53 0" fill="none" stroke="#C9D2EA" stroke-width="6"/><circle cx="7" cy="47" r="1.900" fill="var(--pc)"/><circle cx="17" cy="51.500" r="1.900" fill="var(--pc)"/><circle cx="30" cy="53" r="1.900" fill="var(--pc)"/><circle cx="43" cy="51.500" r="1.900" fill="var(--pc)"/><circle cx="53" cy="47" r="1.900" fill="var(--pc)"/><path d="M16 64h7v14h-7zM37 64h7v14h-7z" fill="#C9D2EA"/><path d="M15 78h9l1 6H14zM36 78h9l1 6H35zM25 74h10l2 9H23z" fill="#5C6785"/>']
 };
-const RKEYS = Object.keys(ROCKETS);
+const RKEYS = Object.keys(ROCKETS), REAL_ROCKETS = 6;
 // a player who has not chosen gets the next kind along, so everyone starts with a different one
 const rocketOf = (name, i) => ROCKETS[S.rockets && S.rockets[name]] ? S.rockets[name] : RKEYS[i % RKEYS.length];
 const rocketSvg = k => `<svg viewBox="0 0 60 88" aria-hidden="true">${ROCKETS[k][1]}</svg>`;
@@ -4321,8 +4331,6 @@ A.delExtra = el => { const n = pool()[+el.dataset.i]; S.extras = S.extras.filter
 A.level = el => { S.level = el.dataset.l; (S.lv || (S.lv = {}))[view.game] = S.level; save(); render(); };
 A.start = () => { const players = selected(); if (players.length < GAMES[view.game].min || players.length > (GAMES[view.game].max || 99)) return; S.lastPlayers = players.slice(); S.recent = [view.game].concat((S.recent || []).filter(x => x !== view.game)).slice(0, 3); save(); startGame(view.game, players); };
 A.impStart = el => { S.impStart = el.dataset.k === '1'; save(); render(); };
-A.rocket = el => { const i = +el.dataset.i, n = selected()[i], k = rocketOf(n, i);
-  S.rockets = Object.assign({}, S.rockets, {[n]: RKEYS[(RKEYS.indexOf(k) + 1) % RKEYS.length]}); save(); render(); };
 A.again = () => startGame(G.type, G.players);
 
 // clock
@@ -5323,6 +5331,7 @@ C.limit = el => { S.santa.limit = el.value.replace(/[^0-9.]/g, ''); el.value = S
 C.cat = el => { S.cat = el.value; save(); };
 C.cupSpeed = el => { S.cupSpeed = el.value; save(); };
 C.numOne = el => { S.numOne = el.value === '1'; save(); render(); };
+C.rocket = el => { S.rockets = Object.assign({}, S.rockets, {[selected()[+el.dataset.i]]: el.value}); save(); render(); };
 C.impAll = el => { S.impAll = el.value; save(); render(); };
 C.timer = el => { S.timer = +el.value; save(); };
 C.import = el => {
