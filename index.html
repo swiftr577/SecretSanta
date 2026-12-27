@@ -757,7 +757,10 @@ label.field input{font-weight:400}
 .sky.flash .city .rim{animation:skyflash .7s ease-out}
 .lane{position:relative; border-left:1px dashed rgba(244,246,255,.14)}
 .lane:first-child{border-left:0}
-.rocket{position:absolute; left:0; top:0; z-index:2; width:28px; height:28px; font-size:26px; line-height:28px; text-align:center; opacity:0; will-change:transform; pointer-events:none}
+.rocket svg,.rkrow svg{display:block; width:100%; height:100%}
+.rkrow .rkp{flex:none; width:34px; height:50px; margin-right:12px}
+.rkrow>span:nth-child(2){flex:1}
+.rocket{position:absolute; left:0; top:0; z-index:2; width:30px; height:44px; opacity:0; will-change:transform; pointer-events:none}
 #skyfx{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
 /* a height marker: a white dot ringed in the player's colour, with the height under it. Its halo is a layer of its own, so only opacity moves. */
 .burst{position:absolute; left:50%; width:10px; height:10px; margin:0 0 -5px -5px; border-radius:50%; background:var(--ink); box-shadow:0 0 0 3px var(--pc)}
@@ -2725,7 +2728,7 @@ const GAMES = {
   quick: {t:'Quick draw', min:2, max:5, lv:['Tap when the screen says go','Watch out for false starts']}
 };
 
-const VERSION = '3.2'; // bump this with each change, and the cache name in sw.js
+const VERSION = '3.3'; // bump this with each change, and the cache name in sw.js
 
 /* ---------- storage ---------- */
 const KEY = 'pass-the-phone-v1';
@@ -2735,7 +2738,7 @@ const store = {
   set(v){ try { window.localStorage.setItem(KEY, v); } catch (e) { memStore = v; } }
 };
 const blank = () => ({v:1, santa:{people:[], limit:'', pin:'', draws:[]}, extras:[], selected:null, lastPlayers:[],
-  level:'easy', lv:{}, recent:[], big:false, timer:120, cat:'any', mute:false, music:true, impAll:'off', impStart:true, numOne:false, cupSpeed:'easy', scores:{imp:{}, who:{}}, theme:'xmas', tally:{}});
+  level:'easy', lv:{}, recent:[], big:false, timer:120, cat:'any', mute:false, music:true, impAll:'off', impStart:true, rockets:{}, numOne:false, cupSpeed:'easy', scores:{imp:{}, who:{}}, theme:'xmas', tally:{}});
 function load(){
   try { const r = JSON.parse(store.get()); if (r && r.v === 1 && r.santa) { const o = Object.assign(blank(), r); if (!o.tally || o.tally.elves !== undefined) o.tally = {}; if (!THEMES[o.theme]) o.theme = 'xmas'; return o; } } catch (e) {}
   return blank();
@@ -3353,6 +3356,9 @@ V.setup = () => {
       `<p class="muted">${g.lv[at]}. Easy suits the youngest players.</p></section>`; }
   if (view.game === 'grinch') h += `<section><h2>Theme</h2><div class="seg four">${Object.keys(THEMES).map(k => `<button class="${S.theme === k ? 'on' : ''}" data-act="theme" data-k="${k}" aria-pressed="${S.theme === k}">${THEMES[k].t}</button>`).join('')}</div>` +
     `<p class="muted">${(t => `${t.Crew} guard what is ${t.place}. One of them is secretly ${t.thief}.`)(THEMES[S.theme])}</p></section>`;
+  if (view.game === 'fire' && sel.length) h += `<section><h2>Rockets</h2><div class="list">${sel.slice(0, g.max).map((n, i) => { const k = rocketOf(n, i);
+      return `<button class="row rkrow" style="--pc:${COL[i]}" data-act="rocket" data-i="${i}" aria-label="${esc(n)}: ${ROCKETS[k][0]}. Tap to change"><span class="rkp">${rocketSvg(k)}</span><span>${esc(n)}</span><span class="st">${ROCKETS[k][0]}</span></button>`; }).join('')}</div>` +
+    `<p class="muted">Tap a rocket to change it. It makes no difference to how high it flies.</p></section>`;
   if (view.game === 'cups') h += `<section><h2>Speed</h2><select data-chg="cupSpeed" aria-label="Speed">` +
     [['easy', 'Easy: 3 cups, nice and slow'], ['hard', 'Hard: 4 cups, quicker'], ['super', 'Super fast: 5 cups, a blur']].map(o => `<option value="${o[0]}"${S.cupSpeed === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('') + `</select></section>`;
   if (view.game === 'num') h += `<section><h2>Guesses</h2><select data-chg="numOne" aria-label="How many guesses"><option value="0"${S.numOne ? '' : ' selected'}>Keep guessing until it is found</option>` +
@@ -3922,6 +3928,20 @@ function fireNew(){
   G.h = G.players.map((_, i) => pool[i]); G.st = G.players.map(() => 0); G.done = false; G.climb = false; G.shape = shuffle(SHAPES);
   Object.assign(FW, {p: [], tc: -1, end: -1, show: 0, showN: 0, amb: .6, lastLaunch: 0, lit: 0, rk: G.players.map(() => ({ph: 'pad', t: 0, phi: Math.random() * 6.283, lx: null, ly: null}))}); G.round = (G.round || 0) + 1;
 }
+// Six rockets, drawn as small pictures that point straight up with the engine at the bottom. Each wears its player's colour.
+// They share one box, 60 by 88, and differ only in looks: height is still pure luck.
+const ROCKETS = {
+  booster: ['Space booster', '<path d="M24 74l-9 11h9zM36 74l9 11h-9z" fill="#5C6785"/><path d="M23 22Q23 6 30 2Q37 6 37 22V80H23z" fill="#F4F7FF"/><path d="M32 3Q37 8 37 22V80H32z" fill="#000" opacity=".13"/><path d="M23 36h14v7H23z" fill="#28304E"/><path d="M17 37h6v4h-6zM37 37h6v4h-6z" fill="#8E9AB8"/><path d="M23 48h14v5H23z" fill="var(--pc)"/><path d="M23 74h14v6H23z" fill="#28304E"/><path d="M24 80h4l1 5h-6zM32 80h4l1 5h-6z" fill="#8E9AB8"/>'],
+  retro: ['Comic rocket', '<path d="M19 50Q5 60 6 85Q14 74 22 74zM41 50Q55 60 54 85Q46 74 38 74z" fill="#FFF1D0"/><path d="M30 2Q50 26 44 56Q42 70 37 78H23Q18 70 16 56Q10 26 30 2z" fill="var(--pc)"/><path d="M30 2Q50 26 44 56Q42 70 37 78H32Q41 40 30 2z" fill="#000" opacity=".16"/><path d="M30 2Q36 9 40 18H20Q24 9 30 2z" fill="#FFF1D0"/><circle cx="30" cy="34" r="8" fill="#FFF1D0"/><circle cx="30" cy="34" r="5.4" fill="#2A6FDB"/><circle cx="28.4" cy="32.2" r="1.7" fill="#fff"/><path d="M17 57h26l-1.600 7H18.600z" fill="#FFF1D0"/><path d="M28 60h4v25h-4z" fill="#FFF1D0"/><path d="M23 78h14l2 6H21z" fill="#5C6785"/>'],
+  shuttle: ['Space shuttle', '<path d="M22 20Q22 7 30 2Q38 7 38 20V72H22z" fill="#D9772B"/><path d="M12 32q3-8 6 0v46h-6zM42 32q3-8 6 0v46h-6z" fill="#F4F7FF"/><path d="M11 78h8l1 6h-10zM41 78h8l1 6h-10z" fill="#8E9AB8"/><path d="M30 20Q37 25 37 38V56L52 74V79H8V74L23 56V38Q23 25 30 20z" fill="#F4F7FF"/><path d="M8 74h44v5H8z" fill="#28304E"/><path d="M26 32h8l1.500 5h-11z" fill="#28304E"/><path d="M28 52h4v27h-4z" fill="var(--pc)"/><path d="M24 79h5l1 6h-7zM31 79h5l1 6h-7z" fill="#5C6785"/>'],
+  stick: ['Party rocket', '<path d="M28.500 50h3v37h-3z" fill="#B98A52"/><path d="M19 24h22v40H19z" fill="#FFF6DC"/><path d="M19 34l22-10v9L19 43zM19 51l22-10v9L19 60zM25 64l16-7v7z" fill="var(--pc)"/><path d="M35 24h6v40h-6z" fill="#000" opacity=".14"/><path d="M14 26L30 3l16 23z" fill="var(--pc)"/><path d="M30 3l16 23H34z" fill="#000" opacity=".16"/><path d="M30 8l1.800 4.200 4.500.4-3.400 3 1 4.400-3.900-2.400-3.900 2.400 1-4.400-3.400-3 4.500-.4z" fill="#FFF6DC"/>'],
+  saucer: ['Flying saucer', '<path d="M30 28v-9" stroke="#C9D2EA" stroke-width="2.500"/><circle cx="30" cy="17" r="3.500" fill="var(--pc)"/><path d="M15 52Q15 27 30 27Q45 27 45 52z" fill="#A9ECFF"/><ellipse cx="30" cy="44" rx="7.500" ry="9" fill="#6FDB62"/><ellipse cx="27" cy="43" rx="2" ry="3" fill="#12182E"/><ellipse cx="33" cy="43" rx="2" ry="3" fill="#12182E"/><path d="M19 48Q19 33 27 30" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round" opacity=".8"/><ellipse cx="30" cy="58" rx="29" ry="11" fill="#C9D2EA"/><path d="M1 58a29 11 0 0 0 58 0z" fill="#8E9AB8"/><circle cx="10" cy="60" r="3" fill="var(--pc)"/><circle cx="23" cy="63.500" r="3" fill="var(--pc)"/><circle cx="37" cy="63.500" r="3" fill="var(--pc)"/><circle cx="50" cy="60" r="3" fill="var(--pc)"/><path d="M21 68h18l-3 14H24z" fill="#5C6785"/>'],
+  shark: ['Rocket shark', '<path d="M18 44L3 62l17-3zM42 44l15 18-17-3z" fill="#5F86B8"/><path d="M22 70L10 86l20-7 20 7-12-16z" fill="#5F86B8"/><path d="M30 2Q46 20 43 50Q41 66 36 79H24Q19 66 17 50Q14 20 30 2z" fill="#86AEDD"/><path d="M30 28Q39 34 37 54Q35 66 32 79H28Q25 66 23 54Q21 34 30 28z" fill="#F4F7FF"/><path d="M21 27Q30 37 39 27L37 35 34 31.500 32 37 30 33 28 37 26 31.500 23 35z" fill="#B3202B"/><path d="M22 28l3 4 2.500-1.600L30 34l2.500-3.600L35 32l3-4Q30 36 22 28z" fill="#fff"/><circle cx="23.500" cy="20" r="3.200" fill="#fff"/><circle cx="36.500" cy="20" r="3.200" fill="#fff"/><circle cx="24" cy="19.600" r="1.600" fill="#12182E"/><circle cx="36" cy="19.600" r="1.600" fill="#12182E"/><path d="M19 60h22l-1.500 6h-19z" fill="var(--pc)"/><path d="M25 79h10l2 6H23z" fill="#5C6785"/>']
+};
+const RKEYS = Object.keys(ROCKETS);
+// a player who has not chosen gets the next kind along, so everyone starts with a different one
+const rocketOf = (name, i) => ROCKETS[S.rockets && S.rockets[name]] ? S.rockets[name] : RKEYS[i % RKEYS.length];
+const rocketSvg = k => `<svg viewBox="0 0 60 88" aria-hidden="true">${ROCKETS[k][1]}</svg>`;
 // A height marker only makes an entrance when its rocket has just burst (fresh). Redrawing the screen leaves it as it is.
 const fireBurst = (i, fresh) => `<div class="burst${fresh ? ' new' : ''}${G.done && i === G.win ? ' best' : ''}" style="bottom:${G.h[i]}%"></div><span class="alt${fresh ? ' new' : ''}" style="bottom:${G.h[i]}%">${G.h[i]} m${G.done && i === G.win ? ' 👑' : ''}</span>`;
 V.fire = () => {
@@ -3930,7 +3950,7 @@ V.fire = () => {
   // the pads sit under their own lanes, so they stay in the stage with the sky. On a keyboard the number keys 1 to 5 press them.
   const stage = `<div class="firebox"><div class="sky" style="--c:${n}">${SKY}<canvas id="skyfx" aria-hidden="true"></canvas>` +
       G.players.map((_, i) => `<div class="lane" id="ln${i}" style="--pc:${COL[i]}">${G.st[i] === 2 ? fireBurst(i) : ''}</div>`).join('') +
-      G.players.map((_, i) => G.st[i] === 2 ? '' : `<div class="rocket${G.st[i] === 1 ? ' hover' : ''}" id="rk${i}" aria-hidden="true">🚀</div>`).join('') + `</div>` +
+      G.players.map((p, i) => G.st[i] === 2 ? '' : `<div class="rocket${G.st[i] === 1 ? ' hover' : ''}" id="rk${i}" style="--pc:${COL[i]}" aria-hidden="true">${rocketSvg(rocketOf(p, i))}</div>`).join('') + `</div>` +
     `<div class="pads" style="--c:${n}">${G.players.map((p, i) => `<button class="pad2${G.done && i === G.win ? ' won' : ''}" style="--pc:${COL[i]}" data-down="fireGo" data-i="${i}" aria-keyshortcuts="${i + 1}" ${G.st[i] ? 'disabled' : ''}>${padKey(i)}<span>${esc(p)}</span></button>`).join('')}</div></div>`;
   const side = G.done ? againBtns('fire') + board('fire') : `<p class="muted">Tap your own name whenever you like. Once every rocket is up, they all climb together and burst at secret heights.</p>`;
   return page('Fireworks', frame(head, stage, side), 'home', !G.done);
@@ -4301,6 +4321,8 @@ A.delExtra = el => { const n = pool()[+el.dataset.i]; S.extras = S.extras.filter
 A.level = el => { S.level = el.dataset.l; (S.lv || (S.lv = {}))[view.game] = S.level; save(); render(); };
 A.start = () => { const players = selected(); if (players.length < GAMES[view.game].min || players.length > (GAMES[view.game].max || 99)) return; S.lastPlayers = players.slice(); S.recent = [view.game].concat((S.recent || []).filter(x => x !== view.game)).slice(0, 3); save(); startGame(view.game, players); };
 A.impStart = el => { S.impStart = el.dataset.k === '1'; save(); render(); };
+A.rocket = el => { const i = +el.dataset.i, n = selected()[i], k = rocketOf(n, i);
+  S.rockets = Object.assign({}, S.rockets, {[n]: RKEYS[(RKEYS.indexOf(k) + 1) % RKEYS.length]}); save(); render(); };
 A.again = () => startGame(G.type, G.players);
 
 // clock
@@ -4835,7 +4857,7 @@ function fwLoop(t){
       const px = cx + x, py = h * (1 - y / 100);
       // the rocket leans the way it is travelling
       const want = r.lx === null ? 0 : Math.atan2((px - r.lx) / dt, Math.max(90, (r.ly - py) / dt)) * 57.3, tilt = r.tilt = (r.tilt || 0) + (want - (r.tilt || 0)) * (1 - Math.exp(-dt * 10));
-      if (el) { el.style.opacity = fade; el.style.transform = `translate(${(px * zm - 14).toFixed(1)}px,${((py - 13) * zm - 14).toFixed(1)}px) rotate(${(tilt - 45).toFixed(1)}deg) scale(${zm.toFixed(3)})`; }
+      if (el) { el.style.opacity = fade; el.style.transform = `translate(${(px * zm - 15).toFixed(1)}px,${((py - 17) * zm - 22).toFixed(1)}px) rotate(${tilt.toFixed(1)}deg) scale(${zm.toFixed(3)})`; }
       if (r.ph !== 'pad' && !quiet) {
         const hist = r.hist || (r.hist = []); hist.push(px, py); if (hist.length > 36) hist.splice(0, 2);
         if (power > 0) {
