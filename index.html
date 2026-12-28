@@ -577,6 +577,7 @@ label.field input{font-weight:400}
 .wptr::after{content:""; position:absolute; left:-8px; top:-25px; border:8px solid transparent; border-top:16px solid var(--bad)}
 .wgloss{position:absolute; inset:0; border-radius:50%; pointer-events:none; background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,0) 45%)}
 .dare{padding:0}
+@media (max-width:600px) and (max-height:640px){.wheelwrap.res{width:116px} .dare .huge{display:none}}      /* a small phone: the dare matters more than the wheel */
 @media (min-width:744px) and (min-height:500px){
   .wheelwrap,.wheelwrap.res{width:100%; max-width:min(100%, 520px, calc(100dvh - 460px))}
 }
@@ -2831,7 +2832,7 @@ const GAMES = {
   words: {t:'Keep talking', min:2, lv:['Common letters and 5-second pauses','Any letter and 3-second pauses']}
 };
 
-const VERSION = '4.2'; // bump this with each change, and the cache name in sw.js
+const VERSION = '4.3'; // bump this with each change, and the cache name in sw.js
 
 /* ---------- storage ---------- */
 const KEY = 'pass-the-phone-v1';
@@ -2841,7 +2842,7 @@ const store = {
   set(v){ try { window.localStorage.setItem(KEY, v); } catch (e) { memStore = v; } }
 };
 const blank = () => ({v:1, santa:{people:[], limit:'', pin:'', draws:[]}, extras:[], selected:null, lastPlayers:[],
-  level:'easy', lv:{}, recent:[], big:false, timer:120, cat:'any', mute:false, music:true, impAll:'off', impStart:true, rockets:{}, numOne:false, bean:'', favs:[], hall:{wins:{}, titles:{}, recs:{}}, night:{len:5, teams:false, off:[]}, cupSpeed:'easy', scores:{imp:{}, who:{}}, theme:'xmas', tally:{}});
+  level:'easy', lv:{}, recent:[], big:false, timer:120, cat:'any', mute:false, music:true, impAll:'off', impStart:true, rockets:{}, numOne:false, bean:'', wheelCat:'', favs:[], hall:{wins:{}, titles:{}, recs:{}}, night:{len:5, teams:false, off:[]}, cupSpeed:'easy', scores:{imp:{}, who:{}}, theme:'xmas', tally:{}});
 function load(){
   try { const r = JSON.parse(store.get()); if (r && r.v === 1 && r.santa) { const o = Object.assign(blank(), r); if (!o.tally || o.tally.elves !== undefined) o.tally = {}; if (!THEMES[o.theme]) o.theme = 'xmas'; return o; } } catch (e) {}
   return blank();
@@ -2904,7 +2905,7 @@ const snd = (() => {
   return name => { try { K[name] && K[name](); } catch (e) {} };
 })();
 
-/* Music: eleven short original tunes, written out as notes below and played live by a small synthesiser.
+/* Music: 34 short original tunes, written out as notes below and played live by a small synthesiser.
    Each loop has a melody, a bass line, chords and drums. There are no audio files. */
 const TUNES = {
   // bouncy and welcoming, for the home screen
@@ -3030,9 +3031,59 @@ const TUNES = {
   party: {bpm: 124, lead: 'bright', comp: 'ska', bassStyle: 'bounce', chords: 'Em Em C D Em Em C D',
     mel: 'B5:2 _:2 B5:2 A5:2 G5:2 E5:2 G5:4  B5:2 _:2 B5:2 A5:2 G5:2 A5:2 B5:4  C6:2 _:2 C6:2 B5:2 G5:2 E5:2 G5:4  A5:2 F#5:2 D5:2 F#5:2 A5:4 D6:4 ' +
          'E6:2 _:2 E6:2 D6:2 B5:2 G5:2 B5:4  E6:2 _:2 E6:2 D6:2 B5:2 D6:2 E6:4  G6:2 E6:2 C6:2 E6:2 G5:2 C6:2 E6:4  D6:2 D6:2 A5:2 F#5:2 D5:4 _:4',
-    drums: {k: 'x---x---x---x---', c: '----x-------x---', h: '--x---x---x---x-'}}
+    drums: {k: 'x---x---x---x---', c: '----x-------x---', h: '--x---x---x---x-'}},
+  // a plodding, burping oompah, for the counting games
+  beans: {bpm: 116, swing: .2, lead: 'organ', comp: 'ska', bassStyle: 'bounce', chords: 'F F C7 F Bb F C7 F',
+    mel: 'F5:2 F5:2 A5:2 F5:2 C5:2 C5:2 F5:4  A5:2 A5:2 C6:2 A5:2 F5:4 _:4  G5:2 G5:2 Bb5:2 G5:2 E5:2 E5:2 G5:4  A5:2 G5:2 F5:2 E5:2 F5:4 _:4 ' +
+         'D6:3 D6:1 Bb5:2 D6:2 F6:4 D6:4  C6:3 C6:1 A5:2 C6:2 F5:4 _:4  E5:2 G5:2 Bb5:2 G5:2 C6:2 Bb5:2 G5:2 E5:2  F5:2 _:2 F5:2 _:2 F5:4 _:4',
+    drums: {k: 'x-------x-------', c: '----x-------x---', h: '--x---x---x---x-'}},
+  // a whistling stroll, for the drawing games
+  doodle: {bpm: 108, lead: 'eerie', comp: 'arp', bassStyle: 'walk', chords: 'D Bm G A D Bm A D',
+    mel: 'F#5:3 G5:1 A5:4 D5:2 E5:2 F#5:4  F#5:3 G5:1 F#5:2 D5:2 B4:4 _:4  G5:3 A5:1 B5:4 G5:2 D5:2 G5:4  E5:3 F#5:1 E5:2 C#5:2 A4:4 _:4 ' +
+         'F#5:3 G5:1 A5:4 D6:2 C#6:2 A5:4  B5:3 C#6:1 B5:2 F#5:2 D5:4 _:4  A5:2 G5:2 E5:2 C#5:2 E5:2 G5:2 A5:4  D5:6 _:2 A5:2 F#5:2 D5:4',
+    drums: {k: 'x-------x-------', c: '----x-------x---', sh: 'x-x-x-x-x-x-x-x-'}},
+  // a game show fanfare, for Challenge night and Big promise
+  champs: {bpm: 132, lead: 'bright', comp: 'stab', bassStyle: 'bounce', chords: 'Bb Eb F Bb Gm Eb F Bb',
+    mel: 'F5:2 F5:1 F5:1 Bb5:4 D6:4 Bb5:4  G5:2 G5:1 G5:1 Bb5:4 Eb6:6 _:2  A5:2 A5:1 A5:1 C6:4 F6:4 Eb6:4  D6:2 C6:2 Bb5:4 F5:4 _:4 ' +
+         'D6:2 D6:1 D6:1 G6:4 F6:2 D6:2 Bb5:4  Bb5:2 Bb5:1 Bb5:1 Eb6:4 D6:2 C6:2 Bb5:4  A5:2 C6:2 F6:2 C6:2 Eb6:2 D6:2 C6:4  Bb5:4 Bb5:2 Bb5:2 Bb5:4 _:4',
+    drums: {k: 'x---x---x---x---', s: '----x-------x-xx', h: '--x---x---x---x-'}},
+  // a lolloping monster walk, for Mixed-up monster
+  wobble: {bpm: 98, swing: .22, lead: 'muted', comp: 'stab', bassStyle: 'bounce', chords: 'Em Em Am Em C B7 Em B7',
+    mel: 'E5:2 G5:2 F#5:2 G5:2 E5:2 B4:2 E5:4  E5:2 G5:2 F#5:2 G5:2 Bb5:2 A5:2 G5:4  A5:2 C6:2 B5:2 C6:2 A5:2 E5:2 A5:4  G5:2 F#5:2 E5:2 D5:2 E5:4 _:4 ' +
+         'C6:3 B5:3 G5:2 E5:4 G5:4  B5:3 A5:3 F#5:2 D#5:4 F#5:4  E5:2 G5:2 F#5:2 G5:2 B5:2 G5:2 E5:4  D#5:2 F#5:2 B5:4 _:4 B4:4',
+    drums: {k: 'x-----x-x-------', c: '----x-------x---', t: '--x---x---x---x-'}},
+  // a sly bossa, for the hiding and bluffing games
+  hideaway: {bpm: 120, lead: 'pluck', comp: 'stab', bassStyle: 'walk', chords: 'Dm7 Dm7 Gm7 C7 F Bb A7 Dm',
+    mel: 'A5:3 A5:3 G5:2 F5:3 E5:1 D5:4  _:2 F5:2 A5:3 C6:3 A5:2 F5:4  Bb5:3 Bb5:3 A5:2 G5:3 F5:1 D5:4  _:2 E5:2 G5:3 Bb5:3 G5:2 E5:4 ' +
+         'A5:3 C6:3 A5:2 F5:3 G5:1 A5:4  Bb5:3 D6:3 Bb5:2 F5:3 G5:1 Bb5:4  A5:3 G5:3 E5:2 C#5:3 E5:1 G5:4  F5:3 E5:3 D5:2 D5:4 _:4',
+    drums: {k: 'x-----x-x-----x-', t: 'x--x--x---x--x--', sh: 'x-x-x-x-x-x-x-x-'}},
+  // a clip-clopping canter, for Horse or toaster
+  gallop: {bpm: 144, lead: 'pluck', comp: 'ska', bassStyle: 'bounce', chords: 'G G C G Em C D G',
+    mel: 'D5:2 G5:1 G5:1 G5:2 B5:2 D6:2 B5:2 G5:4  D5:2 G5:1 G5:1 G5:2 B5:2 A5:2 G5:2 D5:4  E5:2 C6:1 C6:1 C6:2 E6:2 D6:2 C6:2 G5:4  D5:2 B5:1 B5:1 B5:2 D6:2 B5:4 _:4 ' +
+         'E5:2 G5:1 G5:1 B5:2 G5:2 E6:2 D6:2 B5:4  E5:2 G5:1 G5:1 C6:2 G5:2 E6:2 D6:2 C6:4  D6:2 C6:2 A5:2 F#5:2 D5:2 F#5:2 A5:4  G5:2 D5:1 D5:1 G5:2 B5:2 G5:4 _:4',
+    drums: {k: 'x-------x-------', c: '----x-------x---', t: 'x-xxx-xxx-xxx-xx'}},
+  // a tiptoeing fibber, for Truth, lie or brag and Don't match
+  fib: {bpm: 112, swing: .3, lead: 'muted', comp: 'stab', bassStyle: 'walk', chords: 'Cm Cm Fm G7 Cm Ab G7 Cm',
+    mel: 'C5:2 _:2 Eb5:2 D5:2 C5:2 _:2 G5:4  _:2 G5:2 Ab5:2 G5:2 Eb5:2 _:2 C5:4  F5:2 _:2 Ab5:2 G5:2 F5:2 _:2 C6:4  B5:2 Ab5:2 G5:2 F5:2 D5:4 _:4 ' +
+         'C5:2 _:2 Eb5:2 D5:2 C5:2 _:2 C6:4  _:2 C6:2 Bb5:2 Ab5:2 Eb5:2 _:2 Ab5:4  G5:2 _:2 F5:2 _:2 D5:2 B4:2 D5:4  C5:2 _:2 G4:2 B4:2 C5:4 _:4',
+    drums: {c: '----x-------x---', h: 'x---x-x-x---x-x-'}},
+  // a noisy ska knees-up, for Noises only and Keep talking
+  racket: {bpm: 156, lead: 'organ', comp: 'ska', bassStyle: 'walk', chords: 'A D A E7 A D E7 A',
+    mel: 'C#5:2 E5:2 A5:2 E5:2 C#6:4 A5:4  F#5:2 A5:2 D6:2 A5:2 F#5:4 _:4  C#6:2 C#6:2 B5:2 A5:2 E5:4 A5:4  B5:2 G#5:2 E5:2 G#5:2 B5:4 _:4 ' +
+         'C#5:2 E5:2 A5:2 E5:2 C#6:4 E6:4  D6:2 D6:2 C#6:2 B5:2 A5:4 F#5:4  E5:2 G#5:2 B5:2 D6:2 C#6:2 B5:2 G#5:4  A5:2 A5:2 _:2 A5:2 A5:4 _:4',
+    drums: {k: 'x---x---x---x---', s: '----x-------x---', h: '--x---x---x---x-'}},
+  // a quick-fingered scramble, for Exact taps and Copycat
+  hurry: {bpm: 146, lead: 'chip', comp: 'arp', bassStyle: 'bounce', chords: 'Am G F G Am G F E',
+    mel: 'E5:1 E5:1 A5:2 C6:2 B5:2 A5:2 E5:2 A5:4  D5:1 D5:1 G5:2 B5:2 A5:2 G5:2 D5:2 G5:4  C5:1 C5:1 F5:2 A5:2 G5:2 F5:2 A5:2 C6:4  B5:2 A5:2 G5:2 B5:2 D6:4 _:4 ' +
+         'E5:1 E5:1 A5:2 C6:2 B5:2 A5:2 C6:2 E6:4  D6:2 B5:2 G5:2 B5:2 D6:2 B5:2 G5:4  A5:2 C6:2 F6:2 E6:2 C6:2 A5:2 F5:4  E5:2 G#5:2 B5:2 G#5:2 E5:4 _:4',
+    drums: {k: 'x---x---x---x---', s: '----x-------x---', h: 'x-x-x-x-x-x-x-x-'}},
+  // a runaway circus, for Wheel of silliness
+  whirl: {bpm: 152, lead: 'organ', comp: 'ska', bassStyle: 'bounce', chords: 'C C F C G7 C D7 G7',
+    mel: 'G5:2 E5:2 G5:2 E5:2 C6:3 B5:1 C6:4  G5:2 E5:2 G5:2 E5:2 C5:4 _:4  A5:2 F5:2 A5:2 F5:2 C6:3 D6:1 C6:4  G5:2 A5:2 G5:2 E5:2 C5:4 E5:4 ' +
+         'D5:2 F5:2 B5:2 F5:2 D6:3 C6:1 B5:4  C6:2 G5:2 E5:2 G5:2 E6:4 _:4  F#5:2 A5:2 D6:2 A5:2 C6:3 B5:1 A5:4  G5:2 B5:2 D6:2 F6:2 G5:4 _:4',
+    drums: {k: 'x-------x-------', s: '--x---x---x---x-', h: 'x-x-x-x-x-x-x-x-'}}
 };
-const TRACK_FOR = {beans: 'cheeky', three: 'puzzle', noise: 'showtime', monster: 'spooky', tlb: 'sneaky', grape: 'stakeout', horse: 'cheeky', copy: 'arcade', beat: 'groove', chain: 'cheeky', night: 'happy', circle: 'puzzle', half: 'puzzle', crowd: 'happy', taps: 'cheeky', line: 'puzzle', blind: 'cheeky', low: 'sneaky', sides: 'sneaky', predict: 'happy', match: 'puzzle', bowl: 'happy', words: 'cheeky', dots: 'puzzle', chomp: 'puzzle', cups: 'fair', bomb: 'sneaky', race: 'happy', wheel: 'cheeky', imp: 'tense', spy: 'sneaky', agent: 'stakeout', wolf: 'spooky', fire: 'happy', pump: 'fair', stopc: 'ticktock', quick: 'arcade', char: 'showtime', rps: 'duel',
+const TRACK_FOR = {beans: 'beans', three: 'doodle', noise: 'racket', monster: 'wobble', tlb: 'fib', grape: 'hideaway', horse: 'gallop', copy: 'hurry', beat: 'groove', chain: 'doodle', night: 'champs', circle: 'doodle', half: 'puzzle', crowd: 'beans', taps: 'hurry', line: 'doodle', blind: 'doodle', low: 'sneaky', sides: 'hideaway', predict: 'champs', match: 'fib', bowl: 'beans', words: 'racket', dots: 'puzzle', chomp: 'puzzle', cups: 'fair', bomb: 'sneaky', race: 'happy', wheel: 'whirl', imp: 'tense', spy: 'sneaky', agent: 'stakeout', wolf: 'spooky', fire: 'happy', pump: 'fair', stopc: 'ticktock', quick: 'arcade', char: 'showtime', rps: 'duel',
   who: 'guest', tod: 'groove', mlt: 'cheeky', wyr: 'thisorthat', quiz: 'quiz', num: 'countdown', hang: 'puzzle', pairs: 'musicbox', oxo: 'march', four: 'dropit', santa: 'festive'};
 const GRINCH_TRACK = {xmas: 'festive', easter: 'spring', halloween: 'spooky', party: 'party'};
 const music = (() => {
@@ -3330,7 +3381,7 @@ const MENU = [
     ['cups','💩','Find the poo','It hides under a cup, the cups shuffle, and you point.'],
     ['bomb','🦨','Stink bomb','Pass the skunk. Do not be holding it when it goes off.'],
     ['race','🐌','Silly race','Snails, ducks and llamas. Luck decides who wins.'],
-    ['wheel','🎡','Wheel of silliness','Spin for a silly dare.']]],
+    ['wheel','🎡','Wheel of silliness','Spin for a silly dare, from twelve kinds.']]],
   ['Classic games', [['hang','⛄','Hangman','Guess the word a letter at a time, before the snowman is built.'],
     ['oxo','❌','Noughts and crosses','Three in a row wins.'],
     ['four','🔴','Four in a row','Drop counters and line up four.'],
@@ -3523,7 +3574,9 @@ V.setup = () => {
     h += `<section><h2>Level</h2><div class="seg${lvs.length === 3 ? ' tri' : ''}">${lvs.map((l, k) => `<button class="${k === at ? 'on' : ''}" data-act="level" data-l="${l}" aria-pressed="${k === at}">${l[0].toUpperCase() + l.slice(1)}</button>`).join('')}</div>` +
       `<p class="muted">${g.lv[at]}. Easy suits the youngest players.</p></section>`; }
   if (view.game === 'night') h += nightSetup(sel);
-  if (view.game === 'beans') h += `<section><h2>What will you count?</h2><div class="chips">${[['', '🎲 Surprise us'], ...Object.keys(BEANS).map(k => [k, `${BEANS[k].pic} ${BEANS[k].t}`])].map(([k, l]) => `<button class="chip${(S.bean || '') === k ? ' on' : ''}" data-act="beanPick" data-k="${k}" aria-pressed="${(S.bean || '') === k}">${l}</button>`).join('')}</div></section>`;
+  const choice = (title, act, now, items) => `<section><h2>${title}</h2><div class="chips">${items.map(([k, l]) => `<button class="chip${now === k ? ' on' : ''}" data-act="${act}" data-k="${k}" aria-pressed="${now === k}">${l}</button>`).join('')}</div></section>`;
+  if (view.game === 'beans') h += choice('What will you count?', 'beanPick', S.bean || '', [['', '🎲 Surprise us'], ...Object.keys(BEANS).map(k => [k, `${BEANS[k].pic} ${BEANS[k].t}`])]);
+  if (view.game === 'wheel') h += choice('What kind of dares?', 'wheelPick', S.wheelCat || '', [['', '🎲 Surprise mix'], ...Object.keys(DARES).map(k => [k, `${DARES[k][0]} ${DARES[k][1]}`])]);
   if (view.game === 'grinch') h += `<section><h2>Theme</h2><div class="seg four">${Object.keys(THEMES).map(k => `<button class="${S.theme === k ? 'on' : ''}" data-act="theme" data-k="${k}" aria-pressed="${S.theme === k}">${THEMES[k].t}</button>`).join('')}</div>` +
     `<p class="muted">${(t => `${t.Crew} guard what is ${t.place}. One of them is secretly ${t.thief}.`)(THEMES[S.theme])}</p></section>`;
   if (view.game === 'fire' && sel.length) h += `<section><h2>Rockets</h2><div class="list">${sel.slice(0, g.max).map((n, i) => { const k = rocketOf(n, i);
@@ -4236,17 +4289,57 @@ V.race = () => {
   return page('Silly race', frame(head, stage, side), 'home', !done);
 };
 
-/* Wheel of silliness */
-const FORFEIT = {
-  easy: [['🤖', 'Talk like a robot until your next turn.'], ['🐔', 'Cluck like a chicken three times.'], ['🕺', 'Do a silly dance for ten seconds.'], ['🐸', 'Hop like a frog across the room.'],
-    ['🤪', 'Pull your funniest face.'], ['🎤', 'Sing your name like an opera singer.'], ['🐒', 'Act like a monkey until someone laughs.'], ['🦀', 'Walk sideways like a crab to the door and back.'],
-    ['👑', 'You are royalty for one round. Everyone must bow to you.'], ['🙃', 'Say your name backwards.'], ['🐘', 'Make a trunk with your arm and trumpet like an elephant.'], ['🧊', 'Freeze like a statue until your next turn.'],
-    ['🤫', 'Whisper everything until your next turn.'], ['🦸', 'Strike your best superhero pose.'], ['🐍', 'Hiss like a snake and slither in your seat.'], ['🎁', 'Lucky you. Choose someone else to spin.']],
-  hard: [['🗣️', 'Speak in rhyme until your next turn.'], ['🧑‍🍳', 'Describe your last meal like a posh TV chef.'], ['📺', 'Introduce the next player like a sports commentator.'], ['🦖', 'Do your best dinosaur walk and roar.'],
-    ['🎭', 'Act out your whole morning routine in ten seconds.'], ['🧓', 'Walk and talk as if you are a hundred years old.'], ['🎵', 'Hum a tune until someone guesses it.'], ['🐧', 'Waddle like a penguin for a lap of the room.'],
-    ['💃', 'Do the robot, the floss or the worm. Your choice.'], ['💐', 'Pay everyone in the room a compliment, one by one.'], ['🕵️', 'Narrate everything you do like a secret agent until your next turn.'], ['🥄', 'Balance something on your head until your next turn.'],
-    ['🤐', 'No talking until your next turn. Mime only.'], ['🧙', 'Cast a pretend spell on the person to your left.'], ['🦜', 'Repeat everything the next player says, like a parrot.'], ['🎁', 'Lucky escape. Nothing happens to you.']]
+/* Wheel of silliness: twelve categories, each with eight gentle dares and eight sillier ones */
+const DARES = {
+  animals: ['🐾', 'Animal antics',
+    [['🐔', 'Cluck like a chicken three times.'], ['🐸', 'Hop like a frog across the room.'], ['🐒', 'Act like a monkey until someone laughs.'], ['🦀', 'Walk sideways like a crab to the door and back.'], ['🐘', 'Make a trunk with your arm and trumpet like an elephant.'], ['🐍', 'Hiss like a snake and slither in your seat.'], ['🐱', 'Wash your face like a cat, then ask for your dinner.'], ['🦆', 'Quack the tune of Happy Birthday.']],
+    [['🦖', 'Do your best dinosaur walk and roar.'], ['🐧', 'Waddle like a penguin for a lap of the room.'], ['🦥', 'Shake hands with someone as slowly as a sloth.'], ['🦚', 'Show off like a peacock until somebody claps.'], ['🐙', 'You are an octopus. Tidy three things at once.'], ['🐑', 'Hold a conversation with the next player in sheep.'], ['🦘', 'Box the air like a kangaroo for ten seconds.'], ['🐌', 'Be a snail who is late for work.']]],
+  voices: ['🎙️', 'Silly voices',
+    [['🤖', 'Talk like a robot until your next turn.'], ['🏴‍☠️', 'Say what you did today like a pirate.'], ['👶', 'Ask for a drink in a baby voice.'], ['👻', 'Say your full name like a ghost.'], ['🎅', 'Say hello to everyone as Father Christmas.'], ['🧙', 'Read the nearest words aloud like a wizard casting a spell.'], ['🐭', 'Speak in a tiny mouse voice until your next turn.'], ['👹', 'Say please and thank you in a monster voice.']],
+    [['📺', 'Introduce the next player like a sports commentator.'], ['🧑‍🍳', 'Describe your last meal like a posh TV chef.'], ['🎬', 'Read the nearest label like a film trailer.'], ['🌦️', 'Give a weather report for this room.'], ['✈️', 'Make a cabin announcement as the pilot of this sofa.'], ['🐢', 'Speak in slow motion until your next turn.'], ['🧓', 'Complain about young people today like a very old person.'], ['🕵️', 'Narrate everything you do like a secret agent until your next turn.']]],
+  moves: ['🕺', 'Daft dancing',
+    [['🕺', 'Do a silly dance for ten seconds.'], ['🧟', 'Dance like a zombie.'], ['🪩', 'Teach everyone one disco move.'], ['🩰', 'Do a graceful ballet twirl and a bow.'], ['🪑', 'Dance using only your arms.'], ['🐛', 'Wiggle like a worm where you are.'], ['🎸', 'Play a wild air guitar solo.'], ['🦵', 'Dance using only your legs.']],
+    [['💃', 'Do the robot, the floss or the worm. Your choice.'], ['🥔', 'Dance like a potato that has just learned how.'], ['👯', 'Copy the next player\'s dance moves for ten seconds.'], ['🧹', 'Slow dance with a cushion.'], ['🌊', 'Start a wave. Everyone has to join in.'], ['🐎', 'Gallop on the spot while waving to your fans.'], ['🫨', 'Dance as if the floor is wobbling.'], ['🤵', 'Ask someone to dance as if this were a royal ball.']]],
+  faces: ['🤪', 'Funny faces',
+    [['🤪', 'Pull your funniest face.'], ['🐟', 'Make a fish face for ten seconds.'], ['😱', 'Look as shocked as you possibly can.'], ['🍋', 'Pretend you have just bitten a lemon.'], ['😴', 'Fall asleep in a silly way.'], ['👃', 'Try to touch your nose with your tongue.'], ['😇', 'Look like you did nothing wrong. Convince everyone.'], ['🥸', 'Show the room your best grumpy face.']],
+    [['😐', 'Keep a straight face for 20 seconds while they try to make you laugh.'], ['🤨', 'Raise one eyebrow. If you cannot, use a finger.'], ['🎭', 'Go from very happy to very sad, very slowly.'], ['🤧', 'Do the longest nearly-sneeze ever, with no sneeze.'], ['📸', 'Strike three model poses while someone says click.'], ['🥶', 'Your face has frozen. Say your name anyway.'], ['👯', 'Copy the face of the person opposite you for ten seconds.'], ['🤢', 'Politely eat an imaginary dinner that tastes awful.']]],
+  acting: ['🎭', 'Drama school',
+    [['🦸', 'Strike your best superhero pose.'], ['🧊', 'Freeze like a statue until your next turn.'], ['👑', 'You are royalty for one round. Everyone must bow to you.'], ['🚀', 'Be an astronaut walking on the moon.'], ['🌳', 'Be a tree in a very strong wind.'], ['🏆', 'You just won gold. Show us your winning celebration.'], ['🧗', 'Climb an imaginary mountain.'], ['🥷', 'Sneak across the room like a ninja.']],
+    [['🎭', 'Act out your whole morning routine in ten seconds.'], ['🥇', 'Give an acceptance speech for Best Sock.'], ['🧟', 'Faint dramatically because someone said "cheese".'], ['🚪', 'Leave the room and come back in as somebody famous.'], ['🤵', 'Propose to a piece of furniture.'], ['🧳', 'Say a tearful goodbye to your left shoe.'], ['🛗', 'You are stuck in a tiny lift with a wasp. Go.'], ['🕰️', 'Act out the last minute, backwards.']]],
+  songs: ['🎵', 'Sing it',
+    [['🎤', 'Sing your name like an opera singer.'], ['🎂', 'Sing Happy Birthday to a chair.'], ['🐄', 'Moo your favourite song until someone guesses it.'], ['🤫', 'Sing a nursery rhyme in a whisper.'], ['🥁', 'Drum a tune on your knees for everyone to guess.'], ['📱', 'Be a ringtone until somebody answers you.'], ['👂', 'Hum a song with your fingers in your ears.'], ['🔤', 'Sing the alphabet as fast as you can.']],
+    [['🎵', 'Hum a tune until someone guesses it.'], ['🎶', 'Sing everything you say until your next turn.'], ['🪕', 'Make up a country song about your breakfast.'], ['🎧', 'Rap about the person on your left.'], ['😭', 'Sing a cheerful song as sadly as you can.'], ['🧼', 'Sing an advert for the nearest object.'], ['👄', 'Beatbox while someone else says their name over it.'], ['🎼', 'Conduct everyone in a choir of silly noises.']]],
+  words: ['👅', 'Tongue twisters',
+    [['🙃', 'Say your name backwards.'], ['🍽️', 'Say "red lorry, yellow lorry" five times, fast.'], ['🐚', 'Say "six slippery snails slid slowly" three times.'], ['👅', 'Say the days of the week with your tongue out.'], ['🅱️', 'Say your address with every word starting with B.'], ['😬', 'Count to ten without moving your lips.'], ['🐸', 'Say a sentence where every word rhymes with frog, or try to.'], ['🫧', 'Say "bubble" as many times as you can in one breath.']],
+    [['🗣️', 'Speak in rhyme until your next turn.'], ['🧦', 'Say "crisp socks, cross fox" five times, fast.'], ['🚫', 'Talk for 20 seconds without saying "um" or "the".'], ['🔠', 'Name something for each letter of your name in ten seconds.'], ['🌍', 'Speak in a made-up language while someone translates.'], ['📖', 'Tell a story in exactly ten words.'], ['❓', 'Speak only in questions until your next turn.'], ['🧀', 'Swap the word "I" for "cheese" until your next turn.']]],
+  kind: ['💐', 'Be nice',
+    [['💐', 'Say something nice to the person on your right.'], ['🙌', 'Give everyone a high five.'], ['👏', 'Start a round of applause for someone.'], ['🫡', 'Salute the oldest person in the room.'], ['😊', 'Tell everyone one thing that made you smile today.'], ['🥤', 'Offer to get someone a drink.'], ['🧸', 'Say who you would take to a desert island, and why.'], ['🎖️', 'Make up a medal for the next player and present it.']],
+    [['💐', 'Pay everyone in the room a compliment, one by one.'], ['📜', 'Make up a two-line poem for the next player.'], ['📣', 'Be the biggest fan of the person on your left for one round.'], ['🤝', 'Invent a secret handshake with someone. Show us.'], ['🧑‍⚖️', 'Explain why the next player should be king or queen.'], ['🪞', 'Give yourself a pep talk, out loud.'], ['🎁', 'Give someone an imaginary present and describe it.'], ['🗿', 'Unveil an imaginary statue of the person opposite. Give a speech.']]],
+  brain: ['🧠', 'Brain scramble',
+    [['🔢', 'Count backwards from 20 as fast as you can.'], ['🎨', 'Name five blue things in ten seconds.'], ['✍️', 'Write your name in the air with your elbow.'], ['🍕', 'Name five pizza toppings in five seconds.'], ['🫃', 'Pat your head and rub your tummy for ten seconds.'], ['👀', 'Close your eyes and say what the next player is wearing.'], ['🅰️', 'Name five animals starting with the same letter.'], ['📅', 'Say the months of the year backwards. Good luck.']],
+    [['🔤', 'Spell your full name backwards.'], ['7️⃣', 'Count to 30, but say "banana" for every number with a 3 or 7.'], ['🦶', 'Circle your right foot clockwise and draw a 6 in the air.'], ['🧮', 'Count down from 50 in threes.'], ['🙅', 'Answer three questions without saying yes or no.'], ['🧩', 'Name an animal, a food and a job for each letter of CAT.'], ['🫣', 'With your eyes shut, point to everyone and name them.'], ['🔀', 'Say the alphabet backwards from K.']]],
+  rules: ['📏', 'New rule',
+    [['🤫', 'Whisper everything until your next turn.'], ['🙋', 'Put your hand up before you speak until your next turn.'], ['🎩', 'Everyone must call you "Your Majesty" until your next turn.'], ['🧍', 'Stand up until your next turn.'], ['✋', 'Keep one hand on your head until your next turn.'], ['👉', 'Point at whoever is talking until your next turn.'], ['🥳', 'Shout "hooray" whenever anyone says your name, until your next turn.'], ['🤝', 'Sit with your arms folded until your next turn.']],
+    [['🤐', 'No talking until your next turn. Mime only.'], ['🦜', 'Repeat everything the next player says, like a parrot, until your next turn.'], ['🐷', 'Oink before every sentence until your next turn.'], ['📢', 'Invent a rule. Everyone follows it until your next turn.'], ['🧑‍💼', 'Talk about yourself by name, never as "I", until your next turn.'], ['🙈', 'Do not look at anyone until your next turn.'], ['😂', 'Laugh at everything anyone says until your next turn.'], ['🪆', 'Copy the way the person opposite is sitting until your next turn.']]],
+  props: ['🥄', 'Use what you have',
+    [['🧦', 'Turn a sock into a puppet and say hello.'], ['📖', 'Balance something light on your head and walk to the door.'], ['🍌', 'Answer an imaginary phone call on the nearest object.'], ['🧣', 'Wear something in the wrong place until your next turn.'], ['🛋️', 'Give the sofa a name and introduce it.'], ['👟', 'Swap your shoes to the wrong feet until your next turn.'], ['✏️', 'Hold a pencil under your nose for ten seconds.'], ['🧢', 'Make a hat from the nearest safe thing.']],
+    [['🥄', 'Balance something on your head until your next turn.'], ['🛒', 'Sell the nearest object to the room in 20 seconds.'], ['🏺', 'Be a museum guide. Explain a very ordinary object.'], ['🧻', 'Turn something in reach into a fashion item. Model it.'], ['🎤', 'Interview an object about its day. Do its voice too.'], ['🔍', 'Find something in the room beginning with Z, or argue that it does.'], ['🧸', 'Act out a love story between two objects.'], ['🪄', 'Do a magic trick with no idea how it works.']]],
+  luck: ['🍀', 'Lucky dip',
+    [['🎁', 'Lucky you. Choose someone else to spin.'], ['😎', 'Nothing happens. Look cool about it.'], ['🔄', 'Everyone swaps seats.'], ['👥', 'Pick a partner. Both do a silly walk.'], ['⬅️', 'The person on your left has to do a star jump.'], ['🎉', 'Everyone cheers for you for five seconds.'], ['🪨', 'Play rock paper scissors with the next player. Loser barks.'], ['🫵', 'Choose anyone. They must make you laugh.']],
+    [['🎁', 'Lucky escape. Nothing happens to you.'], ['👯', 'Everyone does a silly dance except you. You are the judge.'], ['🧙', 'Cast a pretend spell on the person to your left. They act it out.'], ['🔁', 'Do the last dare again, but twice as silly.'], ['🤜', 'Challenge someone to a staring contest. Loser moos.'], ['🗳️', 'The room votes: you sing, dance or roar.'], ['✌️', 'Spin again and do the next dare with a partner.'], ['👑', 'Make up a dare for anyone. Then do it with them.']]]
 };
+// A wheel of eight. In a mix, each wedge comes from a different category picked at random, and no dare comes back until most have been used.
+// With one category chosen, dares already done leave the wheel and the rest share the wedges out; when only two are left, the others return.
+function wheelFill(){
+  const lv = S.level === 'hard' ? 3 : 2, n = 8, free = k => DARES[k][lv].filter(d => !G.used.includes(d[1]));
+  if (DARES[G.cat]) {
+    if (free(G.cat).length < 3) G.used = G.used.slice(-2);
+    const left = shuffle(free(G.cat)); G.segs = Array.from({length: n}, (_, i) => [...left[i % left.length], G.cat]); return;
+  }
+  const open = () => shuffle(Object.keys(DARES)).filter(k => free(k).length);
+  if (open().length < n) G.used = G.used.slice(-n);
+  G.segs = open().slice(0, n).map(k => [...pickOne(free(k)), k]);
+}
 const WH = {rot: 0, vel: 0, raf: 0, last: 0};
 // The wheel is painted once and then turned by the browser, so spinning costs no drawing at all.
 // When it has stopped, the other seven wedges are dimmed so the winning one stands out.
@@ -4275,7 +4368,7 @@ V.wheel = () => {
   const name = G.players[G.turn % G.players.length], res = view.ph === 'res' ? G.segs[view.idx] : null;
   const head = `<p class="tag">${view.ph === 'res' ? `${esc(name)}, your dare` : view.ph === 'spin' ? 'Round and round' : `${esc(name)}, spin the wheel`}</p>`;
   const stage = `<div class="wheelwrap${res ? ' res' : ''}"><i class="wptr" id="wptr"></i><canvas id="wheel" role="img" aria-label="A wheel with eight dares"></canvas><i class="wgloss"></i></div>`;
-  const side = (res ? `<div class="center dare"><p class="huge" aria-hidden="true"><span class="popnow">${res[0]}</span></p><p class="big sm">${esc(res[1])}</p></div>` : '') +
+  const side = (res ? `<div class="center dare"><p class="huge" aria-hidden="true"><span class="popnow">${res[0]}</span></p><p class="big sm">${esc(res[1])}</p><p class="muted">${DARES[res[2]][0]} ${DARES[res[2]][1]}</p></div>` : '') +
     (view.ph === 'ready' ? `<button class="btn" data-act="wheelSpin">Spin</button>` : res ? endBtns(`Next: ${esc(G.players[(G.turn + 1) % G.players.length])}`, 'wheelNext', 'wheel') : '');
   return page('Wheel of silliness', frame(head, stage, side), 'home', !res);
 };
@@ -4383,7 +4476,7 @@ function startGame(type, players){
   if (type === 'cups') { G = {type, players, turn: 0, sp: CUPS[S.cupSpeed] || CUPS.easy}; G.n = G.sp.n; cupsNew(); return go('cups', {ph: 'ready'}); }
   if (type === 'bomb') { G = {type, players, h: 0}; return go('bomb', {ph: 'ready'}); }
   if (type === 'race') { G = {type, players, icons: shuffle(RACERS).slice(0, players.length), win: -1, endX: []}; return go('race', {ph: 'ready'}); }
-  if (type === 'wheel') { G = {type, players, turn: 0, segs: shuffle(FORFEIT[S.level]).slice(0, 8)}; WH.rot = Math.random() * 6.283; WH.vel = 0; return go('wheel', {ph: 'ready'}); }
+  if (type === 'wheel') { G = {type, players, turn: 0, cat: S.wheelCat || '', used: []}; wheelFill(); WH.rot = Math.random() * 6.283; WH.vel = 0; return go('wheel', {ph: 'ready'}); }
   if (type === 'who') {
     G = {type, players, turn: 0, k: 0, deck: shuffle(WHO[S.level])};
     return go('who', {ph: 'ready', q: 0});
@@ -5062,6 +5155,7 @@ function beanRun(){
   };
   requestAnimationFrame(frame);
 }
+A.wheelPick = el => { S.wheelCat = el.dataset.k; save(); render(); };
 A.beanPick = el => { S.bean = el.dataset.k; save(); render(); };
 A.beanAgain = () => go('ch', {ph: 'replay'});
 A.beanBack = () => go('ch', {ph: 'done'});
@@ -6216,7 +6310,7 @@ A.wheelSpin = () => {
   };
   WH.raf = requestAnimationFrame(frame);
 };
-A.wheelNext = () => { G.turn++; go('wheel', {ph: 'ready'}); };
+A.wheelNext = () => { G.turn++; if (view.ph === 'res') { G.used.push(G.segs[view.idx][1]); wheelFill(); } go('wheel', {ph: 'ready'}); };
 
 // truth or dare
 A.todPick = el => { const k = el.dataset.kind, d = G.deck[k]; view.kind = k; view.text = d[G.at[k] % d.length]; G.at[k]++; render(); };
