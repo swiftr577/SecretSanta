@@ -312,6 +312,8 @@ label.field input{font-weight:400}
 .cat.k1,.game.k1{--cat:var(--p3); --cat-soft:rgba(255,232,31,.14)}
 .cat.k2,.game.k2{--cat:var(--p4); --cat-soft:rgba(82,217,122,.15)}
 .cat.k3,.game.k3{--cat:var(--p5); --cat-soft:rgba(89,241,255,.15)}
+.cat.k4,.game.k4,.cover.k4{--cat:var(--p6); --cat-soft:rgba(200,115,242,.18)}
+.lib>.k4{order:-1}
 .cat h2::before{background:var(--cat); box-shadow:var(--glow-1) var(--cat)}
 .shelf{display:grid; grid-auto-flow:column; grid-auto-columns:8.25rem; gap:10px; overflow-x:auto; overscroll-behavior-x:contain;
   scroll-snap-type:x proximity; scroll-padding-left:var(--pad); margin:0 calc(var(--pad) * -1); padding:6px var(--pad) 10px; scrollbar-width:none}
@@ -466,7 +468,7 @@ label.field input{font-weight:400}
 @media (min-width:1840px) and (orientation:landscape){      /* room for eight tiles across: the two short shelves share a row */
   #app{max-width:1800px}
   .lib{display:grid; grid-template-columns:1fr 1fr; gap:18px 12px}
-  .lib>.k0,.lib>.k3{grid-column:1 / -1}
+  .lib>.k0,.lib>.k3,.lib>.k4{grid-column:1 / -1}
 }
 @media (min-width:1000px) and (hover:hover) and (pointer:fine){html{scrollbar-gutter:stable}}      /* screens do not jump sideways when a scroll bar comes and goes */
 
@@ -1486,6 +1488,42 @@ button.gift.on{background:var(--raised); color:var(--ink); border-color:var(--hi
   .win .gl{animation:none; opacity:.35}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.chpad{display:block; width:100%; max-width:min(100%,56vh); aspect-ratio:1; margin:0 auto; background:var(--well); border:2px solid var(--line); border-radius:var(--r3); touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
+.crowd{position:relative; width:100%; max-width:56vh; aspect-ratio:1; margin:0 auto; container-type:inline-size; background:var(--well); border:2px solid var(--line); border-radius:var(--r3)}
+.crowd span{position:absolute; font-size:6.4cqw; line-height:1}
+.chtap{display:block; width:190px; height:190px; margin:12px auto; border-radius:50%; border:4px solid var(--ink); background:var(--p6); color:#12182E; font:800 2rem var(--font); touch-action:none; -webkit-user-select:none; user-select:none}
+.chtap.hit{animation:chhit .15s ease-out}
+@keyframes chhit{50%{transform:scale(.93)}}
+.chnoise{opacity:.55; margin:0}
+.chgal{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.chgal button,.chgal figure{margin:0; padding:4px; border-radius:14px; border:3px solid var(--line); background:var(--surface); color:var(--ink); font:800 1rem var(--font); text-align:center; min-width:0; overflow-wrap:anywhere}
+.chgal img{display:block; width:100%; border-radius:8px; pointer-events:none}
+.chgal .won{border-color:var(--p3)}
+.chnums{justify-content:center; margin-top:14px}
+.chnums .chip{min-width:60px; min-height:56px; font-size:1.25rem; justify-content:center}
+.crowd.bowl span{font-size:10cqw}
+.chbig{font-size:2rem}
+.chstep{display:flex; align-items:center; gap:14px}
+.chstep b{min-width:2ch; text-align:center; font-size:1.5rem}
+.chstep .mini{min-width:52px; min-height:52px; font-size:1.5rem}
+.chfuse{height:14px; margin:8px 0; width:100%; background:var(--well); border-radius:8px; overflow:hidden}
+.chfuse i{display:block; height:100%; width:100%; background:var(--p3); transform-origin:left}
+.chfuse i.burn{animation:chburn 3s linear forwards}
+body[data-view=teams] .row{align-items:flex-start}
+@keyframes chburn{to{transform:scaleX(0)}}
+.row .st.out{color:var(--muted)}
+.firebox .pad2>span.two{white-space:normal; overflow-wrap:anywhere; line-height:1.1}
+@media (max-width:600px){
+  /* narrator's screen: the steps fold away after the first night, and the roles sit on one row, so there is less to scroll */
+  body[data-view=wolf] .wroles .center{display:flex; flex-direction:row; align-items:center; gap:14px; text-align:left; padding:0; min-height:0}
+  body[data-view=wolf] .wroles .center .muted{margin:0; flex:1}
+  body[data-view=wolf] .wroles .hold{flex:none; width:104px; height:104px; margin:12px}
+  body[data-view=wolf] section{padding-top:10px; margin-top:10px}
+}
+.wfold>summary{min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; list-style:none}
+.wfold>summary::-webkit-details-marker{display:none}
+.wfold>summary::after{content:"Show"; color:var(--muted); font-weight:700; text-decoration:underline}
+.wfold[open]>summary::after{content:"Hide"}
 </style>
 </head>
 <body>
@@ -2727,10 +2765,23 @@ const GAMES = {
   fire: {t:'Fireworks', min:2, max:5},
   pump: {t:'Balloon pump', min:2, lv:['A small balloon','A bigger balloon and longer nerves']},
   stopc: {t:'Stop the clock', min:2, lv:['Stop at 5 seconds. The clock hides after 3','Stop at 10 seconds. The clock hides after 2']},
-  quick: {t:'Quick draw', min:2, max:5, lv:['Tap when the screen says go','Watch out for false starts']}
+  quick: {t:'Quick draw', min:2, max:5, lv:['Tap when the screen says go','Watch out for false starts']},
+  night: {t:'Challenge night', min:2, lv:['Gentler versions of every challenge','The full-strength versions']},
+  circle: {t:'Perfect circle', min:2, lv:['You can see your line as you draw','The ink fades behind your finger']},
+  half: {t:'Fair split', min:2, lv:['A simple shape','A lumpy, lopsided shape']},
+  crowd: {t:'How many?', min:2, lv:['Fewer things and 5 seconds to look','More things and 4 seconds to look']},
+  taps: {t:'Exact taps', min:2, lv:['A small target and no distractions','A big target, with numbers to put you off']},
+  line: {t:'Longest line', min:2, lv:['8 seconds to draw','5 seconds to draw']},
+  blind: {t:'Blind drawing', min:2, lv:['Simple things to draw','Trickier things to draw']},
+  low: {t:'Lowest number', min:3, lv:['Plenty of numbers to pick from','Fewer numbers, so more clashes']},
+  sides: {t:'High and low', min:3, lv:['Pick from 10 numbers or more','Fewer numbers, so more clashes']},
+  predict: {t:'Big promise', min:2, lv:['45 seconds each','30 seconds each']},
+  match: {t:'Don\'t match', min:3, lv:['Topics with lots of answers','Topics with only a few answers']},
+  bowl: {t:'In the bowl', min:2, lv:['3 kinds of thing and 7 seconds to look','4 kinds of thing and 5 seconds to look']},
+  words: {t:'Keep talking', min:2, lv:['Common letters and 5-second pauses','Any letter and 3-second pauses']}
 };
 
-const VERSION = '3.5'; // bump this with each change, and the cache name in sw.js
+const VERSION = '3.8'; // bump this with each change, and the cache name in sw.js
 
 /* ---------- storage ---------- */
 const KEY = 'pass-the-phone-v1';
@@ -2740,7 +2791,7 @@ const store = {
   set(v){ try { window.localStorage.setItem(KEY, v); } catch (e) { memStore = v; } }
 };
 const blank = () => ({v:1, santa:{people:[], limit:'', pin:'', draws:[]}, extras:[], selected:null, lastPlayers:[],
-  level:'easy', lv:{}, recent:[], big:false, timer:120, cat:'any', mute:false, music:true, impAll:'off', impStart:true, rockets:{}, numOne:false, cupSpeed:'easy', scores:{imp:{}, who:{}}, theme:'xmas', tally:{}});
+  level:'easy', lv:{}, recent:[], big:false, timer:120, cat:'any', mute:false, music:true, impAll:'off', impStart:true, rockets:{}, numOne:false, favs:[], night:{len:5, teams:false, off:[]}, cupSpeed:'easy', scores:{imp:{}, who:{}}, theme:'xmas', tally:{}});
 function load(){
   try { const r = JSON.parse(store.get()); if (r && r.v === 1 && r.santa) { const o = Object.assign(blank(), r); if (!o.tally || o.tally.elves !== undefined) o.tally = {}; if (!THEMES[o.theme]) o.theme = 'xmas'; return o; } } catch (e) {}
   return blank();
@@ -2928,7 +2979,7 @@ const TUNES = {
          'E6:2 _:2 E6:2 D6:2 B5:2 G5:2 B5:4  E6:2 _:2 E6:2 D6:2 B5:2 D6:2 E6:4  G6:2 E6:2 C6:2 E6:2 G5:2 C6:2 E6:4  D6:2 D6:2 A5:2 F#5:2 D5:4 _:4',
     drums: {k: 'x---x---x---x---', c: '----x-------x---', h: '--x---x---x---x-'}}
 };
-const TRACK_FOR = {dots: 'puzzle', chomp: 'puzzle', cups: 'fair', bomb: 'sneaky', race: 'happy', wheel: 'cheeky', imp: 'tense', spy: 'sneaky', agent: 'stakeout', wolf: 'spooky', fire: 'happy', pump: 'fair', stopc: 'ticktock', quick: 'arcade', char: 'showtime', rps: 'duel',
+const TRACK_FOR = {night: 'happy', circle: 'puzzle', half: 'puzzle', crowd: 'happy', taps: 'cheeky', line: 'puzzle', blind: 'cheeky', low: 'sneaky', sides: 'sneaky', predict: 'happy', match: 'puzzle', bowl: 'happy', words: 'cheeky', dots: 'puzzle', chomp: 'puzzle', cups: 'fair', bomb: 'sneaky', race: 'happy', wheel: 'cheeky', imp: 'tense', spy: 'sneaky', agent: 'stakeout', wolf: 'spooky', fire: 'happy', pump: 'fair', stopc: 'ticktock', quick: 'arcade', char: 'showtime', rps: 'duel',
   who: 'guest', tod: 'groove', mlt: 'cheeky', wyr: 'thisorthat', quiz: 'quiz', num: 'countdown', hang: 'puzzle', pairs: 'musicbox', oxo: 'march', four: 'dropit', santa: 'festive'};
 const GRINCH_TRACK = {xmas: 'festive', easter: 'spring', halloween: 'spooky', party: 'party'};
 const music = (() => {
@@ -3212,10 +3263,23 @@ const MENU = [
     ['pairs','🃏','Pairs','Turn over two cards and find the matches.'],
     ['rps','✊','Rock paper scissors','Choose in secret, then reveal together.'],
     ['chomp','🍫','Poison chocolate','Take bites of the bar. Whoever is left with the poisoned square loses.'],
-    ['dots','✏️','Dots and lines','Draw one line a turn. Close a square to win it and go again.']]]
+    ['dots','✏️','Dots and lines','Draw one line a turn. Close a square to win it and go again.']]],
+  ['Challenges', [['night','🏆','Challenge night','A run of random challenges, one running total, one champion.'],
+    ['circle','⭕','Perfect circle','One line, one go. The roundest circle wins.'],
+    ['half','✂️','Fair split','Cut a lumpy shape into two equal halves.'],
+    ['crowd','👀','How many?','A quick look, then everyone guesses in secret.'],
+    ['taps','👆','Exact taps','Tap an exact number of times without losing count.'],
+    ['line','〰️','Longest line','Draw as far as you can without crossing your own line.'],
+    ['blind','🙈','Blind drawing','Draw with your eyes shut, then pick the best.'],
+    ['low','🥇','Lowest number','Pick the lowest number that nobody else picks.'],
+    ['sides','↕️','High and low','Beat one neighbour, stay under the other.'],
+    ['predict','🤞','Big promise','Say how many you can name, then prove it.'],
+    ['match','🙅','Don\'t match','Give an answer that nobody else will.'],
+    ['bowl','🥣','In the bowl','Look hard, then say how many of each.'],
+    ['words','🗣️','Keep talking','Word after word, with no long pauses.']]]
 ];
 const INFO = {}; MENU.forEach(grp => grp[1].forEach(g => { INFO[g[0]] = g; }));
-const catOf = id => MENU.findIndex(grp => grp[1].some(g => g[0] === id));   // which shelf a game sits on: 0 party, 1 quick, 2 silly, 3 classic
+const catOf = id => MENU.findIndex(grp => grp[1].some(g => g[0] === id));   // which shelf a game sits on: 0 party, 1 quick, 2 silly, 3 classic, 4 challenges (shown first)
 const DUELS = ['oxo', 'four', 'rps', 'chomp'];            // two play at a time; with more, the winner stays on
 // How many can play, in a few words for the home screen and in a sentence for the setup screen.
 const countShort = g => g.max ? (g.min === g.max ? `${g.min}` : `${g.min}–${g.max}`) : `${g.min}+`;
@@ -3227,9 +3291,12 @@ const installHint = () => standalone() ? '' : deferred
 V.home = () => {
   const tile = (g, k) => `<button class="game k${k}" data-act="open" data-g="${g[0]}"><i aria-hidden="true">${g[1]}</i><b>${g[2]}</b><small>${countShort(GAMES[g[0]])} players</small></button>`;
   const recent = (S.recent || []).filter(id => INFO[id]).slice(0, 3);
+  const favs = (S.favs || []).filter(id => INFO[id]);
   // A rail (the name, the featured game, the games played lately), then one shelf for each kind of game, then the small print.
   return snowHTML() + `<main class="home"><div class="rail"><header class="hero"><h1>Pass the Phone</h1>${muteBtn()}<p>Secret Santa and party games for one phone and a room full of people.</p></header>` +
     `<nav class="menu feat" aria-label="Secret Santa and the games played lately"><button class="game main" data-act="open" data-g="santa"><div><b>Secret Santa</b><span>Draw names, then reveal them one person at a time.</span></div><i aria-hidden="true">🎁</i></button>` +
+    `<button class="btn alt" data-act="surprise">🎲 Surprise us</button>` +
+    (favs.length ? `<section class="cat again"><h2>Favourites</h2><div class="shelf" data-k="favs">${favs.map(id => tile(INFO[id], catOf(id))).join('')}</div></section>` : '') +
     (recent.length ? `<section class="cat again"><h2>Play again</h2><div class="shelf" data-k="again">${recent.map(id => tile(INFO[id], catOf(id))).join('')}</div></section>` : '') + `</nav></div>` +
     `<nav class="menu lib" aria-label="All games">${MENU.map((grp, k) => `<section class="cat k${k}"><h2>${grp[0]}</h2><div class="shelf${grp[1].length > 8 ? ' two' : ''}" data-k="${k}">${grp[1].map(g => tile(g, k)).join('')}</div></section>`).join('')}</nav>` +
     `<div class="foot">${installHint()}<button class="btn quiet" data-act="bigText" aria-pressed="${!!S.big}">Bigger text: ${S.big ? 'on' : 'off'}</button><p class="ver">Version ${VERSION}</p></div></main>`;
@@ -3340,6 +3407,7 @@ V.setup = () => {
   const same = S.lastPlayers.length === sel.length && S.lastPlayers.every(n => sel.includes(n));
   const head = `<div class="cover k${catOf(view.game)}"><i aria-hidden="true">${view.game === 'grinch' && {easter: '🐰', halloween: '🎃', party: '🎂'}[S.theme] || INFO[view.game][1]}</i><p class="lead">${INFO[view.game][3]} <strong>${countLong(g)}</strong></p></div>` +
     (view.game === 'wolf' ? `<p class="note">One person is the narrator and does not play. Leave their name unticked.</p>` : '');
+  const fav = (S.favs || []).includes(view.game);
   let h = `<section><h2>Who is playing?</h2>` +
     (!p.length ? `<p class="muted">Add the name of everyone playing.</p>`
       : view.edit ? `<div class="chips">${p.map((n, i) => fromSanta(n) ? `<span class="chip fixed">🎁 ${esc(n)}</span>`
@@ -3352,10 +3420,11 @@ V.setup = () => {
         (DUELS.includes(view.game) && sel.length > 2 ? `<p class="note">Two play at a time. The winner stays on.</p>` : '') +
         (S.lastPlayers.length && !same ? `<button class="btn alt" data-act="sameAgain">Use the same players as last game</button>` : '') +
         (S.extras.length ? `<button class="btn quiet" data-act="editNames">Edit names</button>` : '')) + `</section>`;
-  const who = h; h = '';                                    // the players are the stage; the choices and Start are the side
+  const who = h; h = `<button class="btn quiet" data-act="fav" aria-pressed="${fav}">${fav ? '★ In your favourites' : '☆ Add to favourites'}</button>`;    // the players are the stage; the choices and Start are the side
   if (g.lv) { const lvs = g.lv.length === 3 ? ['easy', 'medium', 'hard'] : ['easy', 'hard'], at = Math.max(0, lvs.indexOf(S.level));
     h += `<section><h2>Level</h2><div class="seg${lvs.length === 3 ? ' tri' : ''}">${lvs.map((l, k) => `<button class="${k === at ? 'on' : ''}" data-act="level" data-l="${l}" aria-pressed="${k === at}">${l[0].toUpperCase() + l.slice(1)}</button>`).join('')}</div>` +
       `<p class="muted">${g.lv[at]}. Easy suits the youngest players.</p></section>`; }
+  if (view.game === 'night') h += nightSetup(sel);
   if (view.game === 'grinch') h += `<section><h2>Theme</h2><div class="seg four">${Object.keys(THEMES).map(k => `<button class="${S.theme === k ? 'on' : ''}" data-act="theme" data-k="${k}" aria-pressed="${S.theme === k}">${THEMES[k].t}</button>`).join('')}</div>` +
     `<p class="muted">${(t => `${t.Crew} guard what is ${t.place}. One of them is secretly ${t.thief}.`)(THEMES[S.theme])}</p></section>`;
   if (view.game === 'fire' && sel.length) h += `<section><h2>Rockets</h2><div class="list">${sel.slice(0, g.max).map((n, i) => { const k = rocketOf(n, i);
@@ -3485,8 +3554,8 @@ V.wolf = () => {
     [[8,14],[22,34],[36,10],[50,26],[64,12],[78,38],[30,52]].map((p, i) => `<i class="st" style="left:${p[0]}%;top:${p[1]}%;animation-delay:-${i * .4}s"></i>`).join('') +
     `<span class="wf">🐺</span></div><i class="orb mn"></i><i class="orb sn"></i><p class="wl" id="wlab">${G.day ? 'Day' : 'Night'} ${G.rnd}</p></div>` +
     `<button class="btn${st.win ? ' alt' : ''}" data-act="wolfPhase" id="wbtn">${G.day ? 'Night falls' : 'Morning comes'}</button>` +
-    `<div class="${when}" id="wbody"><section class="wread"><h2 class="nightonly">Narrator, read these out tonight</h2><h2 class="dayonly">Narrator, read these out today</h2>` +
-    `<ol class="steps nightonly">${night.map(s => `<li>${s}</li>`).join('')}</ol><ol class="steps dayonly">${day.map(s => `<li>${s}</li>`).join('')}</ol></section>` +
+    `<div class="${when}" id="wbody"><section class="wread">` +
+    `<details class="wfold"${G.rnd > 1 ? '' : ' open'}><summary><h2 class="nightonly">Narrator, read these out tonight</h2><h2 class="dayonly">Narrator, read these out today</h2></summary><ol class="steps nightonly">${night.map(s => `<li>${s}</li>`).join('')}</ol><ol class="steps dayonly">${day.map(s => `<li>${s}</li>`).join('')}</ol></details></section>` +
     `<section class="wclock dayonly"><h2>Talking time</h2>${clock()}</section></div>`;
   const side = `<section id="wplayers"><h2>Players</h2><div class="wtop"><p class="tag${st.win ? ' good' : ''}" id="wstat">${st.win || st.alive + ' still in'}</p><p class="muted">Tap a name when that player is out.</p></div>` +
     `<div class="list picklist${view.roles ? ' roled' : ''}">${G.players.map((n, i) => `<button class="row${G.out.includes(i) ? ' out' : ''}" data-act="wolfOut" data-i="${i}" aria-pressed="${G.out.includes(i)}"><span>${esc(n)}</span>` +
@@ -3996,7 +4065,7 @@ V.stopc = () => {
     b = `<div class="center"><p class="lead">${esc(name)} stopped at</p><p class="huge">${t.toFixed(2)}</p><p class="tag ${Math.abs(d) < .15 ? 'good' : ''}">${Math.abs(d) < .005 ? 'Spot on' : Math.abs(d).toFixed(2) + (d > 0 ? ' over' : ' under')}</p>` +
       `<div class="gauge"><i class="mid"></i><b class="mk" data-x="${stopPos(t)}"></b></div><div class="gends"><span>too early</span><span>${T}.00</span><span>too late</span></div></div>` +
       `<button class="btn" data-act="stopNext">${G.i + 1 < G.players.length ? 'Next: ' + esc(G.players[G.i + 1]) : 'See who was closest'}</button>`; }
-  else { const rank = G.players.map((p, i) => ({p, i, t: G.times[i], d: Math.abs(G.times[i] - T)})).sort((a, c) => a.d - c.d);
+  else { const rank = G.players.map((p, i) => ({p, i, t: G.times[i], d: Math.abs(G.times[i] - T)})).filter(r => r.t != null).sort((a, c) => a.d - c.d);
     b = frame(`<p class="tag good">${esc(rank[0].p)} was closest</p>`,
       `<div class="stoprows${G.players.some(n => [...n].length > 9) ? ' long' : ''}">` + rank.map(r => `<div class="grow"><span>${esc(r.p)}</span><div class="gauge"><i class="mid"></i><b class="mk" style="--pc:${COL[r.i % COL.length]}" data-x="${stopPos(r.t)}"></b></div><span>${r.t.toFixed(2)}</span></div>`).join('') +
       `<p class="muted">The green line is ${T}.00 seconds.</p></div>`, againBtns('stopc') + board('stopc')); }
@@ -4117,6 +4186,8 @@ const WHEEL_V0 = 11, WHEEL_VR = 4.25;
 function startGame(type, players){
   // Start from a random person each game. The list is turned, not shuffled, so the order round the room stays the same.
   if (!FIXED_START && !['fire', 'quick', 'mlt', 'tod', 'race'].includes(type) && players.length > 1) { const k = rnd(players.length); players = players.slice(k).concat(players.slice(0, k)); }
+  if (type === 'night') return nightStart(players);
+  if (CH[type]) return chStart(type, players);
   if (type === 'imp') {
     const list = wordList();
     let fresh = list.filter(e => !used.has(e[0]));
@@ -4299,6 +4370,365 @@ A.export = () => {
   } catch (e) { toast('This browser could not save a file'); }
 };
 
+/* ---------- Challenges: short tasks, one player at a time, best result wins the point ---------- */
+const CH = {
+  circle: {brief: G => 'Draw the best circle you can. One go, one line.' + (G.hard ? ' The ink fades as you go.' : ''), hi: true, fmt: v => v.toFixed(1) + '% round'},
+  half:   {brief: () => 'Cut the shape into two equal halves with one swipe.', hi: true, fmt: v => `${v.toFixed(1)} / ${(100 - v).toFixed(1)}`},
+  crowd:  {brief: G => `Everyone looks together for ${G.look} seconds. Then each of you guesses how many there were, in secret.`, fmt: (v, G) => `${G.guess[v.i]}, out by ${v.off}`},
+  taps:   {brief: G => `Tap the button exactly ${G.target} times. No counter, no counting out loud.`, fmt: v => v === 0 ? 'Spot on' : `out by ${v}`},
+  low:    {brief: () => 'Pick a secret number. The lowest number that only one person picked wins.', fmt: v => `picked ${v}`},
+  sides:  {brief: () => 'Three rounds. Score by picking higher than one neighbour and lower than the other. Match anyone and you lose your points.', hi: true, fmt: v => `${v} ${v === 1 ? 'point' : 'points'}`},
+  predict:{brief: G => `Promise how many you can name in ${G.secs} seconds, then deliver.`, hi: true, fmt: v => v.v ? `${v.got} named, scores ${v.v}` : `${v.got} of ${v.goal}, scores 0`},
+  match:  {brief: G => `Secretly name ${G.subject}. Score only if nobody else says it.`, fmt: v => esc(v)},
+  bowl:   {brief: G => `Everyone looks in the bowl together for ${G.look} seconds. Then each of you says how many of each there were.`, fmt: v => v.off ? `out by ${v.off}` : 'all correct'},
+  words:  {brief: G => `Keep saying different words starting with your letter. Never stop for more than ${G.gap} seconds.`, hi: true, fmt: v => `${v} ${v === 1 ? 'word' : 'words'}`},
+  line:   {brief: G => `Draw the longest line you can in ${G.secs} seconds. Keep your finger down and never cross your own line.`, hi: true, fmt: v => `${Math.round(v)} long`},
+  blind:  {brief: G => `Draw ${G.subject} with your eyes shut. The ink stays hidden until everyone has drawn.`}
+};
+const CH_DRAW = ['a cat', 'a horse', 'a bicycle', 'a house', 'an elephant', 'a face', 'a car', 'a fish', 'a tree', 'a pig', 'a giraffe', 'a teapot', 'a helicopter', 'a snail', 'a robot', 'a dog', 'a sailing boat', 'a crab', 'a snowman', 'a dinosaur', 'a rocket', 'a kiwi bird', 'a sheep', 'a castle', 'a tractor', 'an octopus', 'a penguin', 'a guitar', 'an aeroplane', 'a cow', 'a butterfly', 'a shark', 'a duck', 'a train', 'a lighthouse', 'a spider', 'a camel', 'an umbrella', 'a birthday cake', 'a frog'];
+const CH_TRICKY = ['a horse', 'a bicycle', 'an elephant', 'a giraffe', 'a teapot', 'a helicopter', 'a robot', 'a sailing boat', 'a crab', 'a dinosaur', 'a kiwi bird', 'a castle', 'a tractor', 'an octopus', 'a guitar', 'an aeroplane', 'a shark', 'a train', 'a camel', 'a lighthouse'];
+const CH_FEW = ['a colour of the rainbow', 'a month of the year', 'a planet', 'a day of the week', 'a shape', 'a kind of weather', 'a school subject', 'a farm animal', 'a continent', 'a chess piece', 'a number from 1 to 10', 'a coin or banknote', 'one of the senses', 'a season of the year'];
+const CH_THINGS = ['🍓', '⭐', '🐟', '🍪', '🐞', '🎈', '🍋', '🐸', '🍩', '🐝', '🥝', '🌸', '🍄', '🐌', '⚽', '🦋'];
+// A lumpy shape, the same for everyone in the round so the contest is fair
+const chShape = hard => { const n = hard ? 7 + rnd(4) : 4 + rnd(2), a0 = Math.random() * 6.28;
+  return Array.from({length: n}, (_, i) => { const a = a0 + (i + (Math.random() - .5) * (hard ? .6 : .35)) * 6.2832 / n, r = hard ? 55 + Math.random() * 80 : 95 + Math.random() * 40; return [150 + Math.cos(a) * r, 150 + Math.sin(a) * r]; }); };
+const chArea = p => Math.abs(p.reduce((s, q, i) => { const r = p[(i + 1) % p.length]; return s + q[0] * r[1] - r[0] * q[1]; }, 0)) / 2;
+// the part of polygon p on one side of the line through a and b
+const chClip = (p, a, b, sign) => { const side = q => sign * ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])), out = [];
+  p.forEach((q, i) => { const r = p[(i + 1) % p.length], sq = side(q), sr = side(r);
+    if (sq >= 0) out.push(q);
+    if ((sq >= 0) !== (sr >= 0)) { const t = sq / (sq - sr); out.push([q[0] + (r[0] - q[0]) * t, q[1] + (r[1] - q[1]) * t]); } });
+  return out; };
+// How round a stroke is: a least squares circle through it, the average miss from that circle, and how much of the way round it went
+function chRound(p){
+  if (p.length < 12) return null;
+  const n = p.length, mx = p.reduce((s, q) => s + q[0], 0) / n, my = p.reduce((s, q) => s + q[1], 0) / n;
+  let uu = 0, vv = 0, uv = 0, uuu = 0, vvv = 0, uvv = 0, vuu = 0;
+  p.forEach(q => { const u = q[0] - mx, v = q[1] - my; uu += u * u; vv += v * v; uv += u * v; uuu += u * u * u; vvv += v * v * v; uvv += u * v * v; vuu += v * u * u; });
+  const det = uu * vv - uv * uv; if (det < 1e-6 * uu * vv || !det) return null;
+  const a = (uuu + uvv) / 2, b = (vvv + vuu) / 2, cx = (a * vv - b * uv) / det, cy = (b * uu - a * uv) / det;
+  const d = p.map(q => Math.hypot(q[0] - mx - cx, q[1] - my - cy)), r = d.reduce((s, x) => s + x, 0) / n;
+  if (r < 35) return null;
+  let turn = 0;
+  for (let i = 1; i < n; i++) { let t = Math.atan2(p[i][1] - my - cy, p[i][0] - mx - cx) - Math.atan2(p[i - 1][1] - my - cy, p[i - 1][0] - mx - cx);
+    if (t > Math.PI) t -= 2 * Math.PI; if (t < -Math.PI) t += 2 * Math.PI; turn += t; }
+  if (Math.abs(turn) < 4.7) return null;                      // less than three quarters of the way round is not a circle
+  const dev = d.reduce((s, x) => s + Math.abs(x - r), 0) / n / r, gap = Math.hypot(p[0][0] - p[n - 1][0], p[0][1] - p[n - 1][1]) / r;
+  return {score: Math.max(0, 100 - dev * 350 - Math.min(gap, 2) * 8), c: [mx + cx, my + cy], r};
+}
+const chSegDist = (q, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dy * t); };
+const chCross = (a, b, c, d) => { const s = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])); return s(a, b, c) * s(a, b, d) < 0 && s(c, d, a) * s(c, d, b) < 0; };
+
+function chStart(type, players, night){
+  const hard = S.level === 'hard';
+  G = {type, players, hard, i: 0, res: [], guess: [], pics: [], win: [], skip: [], tried: [], prac: false, night};
+  G.look = type === 'bowl' ? (hard ? 5 : 7) : hard ? 4 : 5;                       // seconds to look
+  G.secs = type === 'line' ? (hard ? 5 : 8) : hard ? 30 : 45;                      // seconds to draw or to name things
+  G.gap = hard ? 3 : 5;                                                            // the longest pause in Keep talking
+  if (type === 'taps') G.target = hard ? 25 + rnd(26) : 12 + rnd(9);
+  if (type === 'half') G.shape = chShape(hard);
+  if (type === 'blind') { const list = hard ? CH_TRICKY : CH_DRAW.filter(x => !CH_TRICKY.includes(x)); G.subject = list[rnd(list.length)]; }
+  if (type === 'crowd') { G.n = hard ? 23 + rnd(45) : 12 + rnd(19); G.thing = CH_THINGS[rnd(CH_THINGS.length)];
+    G.spots = shuffle(Array.from({length: 100}, (_, k) => k)).slice(0, G.n).map(k => [(k % 10) * 9.3 + Math.random() * 2.5 + 1, Math.floor(k / 10) * 9.3 + Math.random() * 2.5 + 1, rnd(50) - 25]); }
+  chSetup(type);
+  go('ch', {ph: type === 'crowd' || type === 'bowl' ? 'look' : 'hand'});
+}
+const chIn = () => G.players.map((_, i) => i).filter(i => !G.skip[i]);             // everyone who has not sat this one out
+const chAfter = () => chIn().find(i => i > G.i);                                   // whoever plays next, if anyone
+const CH_PRAC = ['circle', 'half', 'line', 'taps'];
+const chTarget = () => G.prac ? 10 : G.target;
+const chTag = (t, cls) => `<p class="tag ${cls || ''}" id="chTag">${t}</p>`;
+const chCanvas = label => `<canvas id="chfx" class="chpad" width="600" height="600" role="img" aria-label="${label}"></canvas>`;
+V.ch = () => {
+  const t = G.type, c = CH[t], name = G.players[G.i], ph = view.ph;
+  let head = '', stage = '', side = '';
+  const own = chView2();
+  if (own) [head, stage, side] = own;
+  else if (ph === 'look') {
+    head = chTag('Everyone look');
+    stage = view.on ? `<div class="crowd">${G.spots.map(s => `<span style="left:${s[0].toFixed(1)}%;top:${s[1].toFixed(1)}%;transform:rotate(${s[2]}deg)">${G.thing}</span>`).join('')}</div>`
+      : `<div class="center"><p class="big sm">Put the phone where everyone can see</p><p class="lead">${c.brief(G)}</p></div>`;
+    side = view.on ? '' : `<button class="btn" data-act="chLook">Show them</button>`;
+  } else if (ph === 'hand') {
+    head = chTag(`Pass to ${esc(name)}`);
+    stage = `<div class="center handoff"><p class="lead">Your task</p><p class="big">${esc(name)}</p><p class="lead">${c.brief(G)}</p></div>`;
+    side = `<button class="btn" data-act="chGo">I am ${esc(name)}, start</button>` +
+      (CH_PRAC.includes(t) && !G.tried[G.i] ? `<button class="btn alt" data-act="chGo" data-p="1">Have one practice go</button>` : '') +
+      (chIn().length > 1 ? `<button class="btn quiet" data-act="chSkip" data-confirm="Tap again to leave ${esc(name)} out">${esc(name)} is not here: skip</button>` : '');
+  } else if (ph === 'play') {
+    head = chTag(esc(name));
+    if (t === 'crowd') { stage = `<div class="center"><p class="lead">How many ${G.thing} were there?</p><p class="huge" id="chNum">${view.num || '?'}</p></div>`;
+      side = `<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k => `<button data-act="chKey" data-k="${k}">${k}</button>`).join('')}<button data-act="chKey" data-k="del" aria-label="Delete">⌫</button><button data-act="chKey" data-k="0">0</button><button data-act="chKey" data-k="ok" aria-label="Save my guess">✓</button></div>`; }
+    else if (t === 'taps') { stage = `<div class="center">${G.hard ? '<p class="huge chnoise" id="chNoise" aria-hidden="true">?</p>' : ''}<button class="chtap" data-down="chTap">Tap</button><p class="muted">Aim for ${chTarget()}.${G.hard ? ' Ignore the numbers.' : ''}</p></div>`;
+      side = `<button class="btn alt" data-act="chTapDone">I have done ${chTarget()}</button>`; }
+    else { stage = chCanvas(c.brief(G));
+      side = `<p class="muted">${c.brief(G)}</p><p class="err" aria-live="polite">${view.err || '&nbsp;'}</p>` + (t === 'blind' ? `<button class="btn" data-act="chBlindDone">Done</button>` : ''); }
+  } else if (ph === 'shown') {
+    const v = G.prac ? G.pres : G.res[G.i];
+    head = chTag(G.prac ? `${esc(name)}, just practice` : esc(name));
+    stage = t === 'predict' || t === 'words' ? `<div class="center"><p class="huge">${t === 'words' ? v : v.got}</p><p class="tag ${t === 'words' || v.v ? 'good' : 'bad'}">${c.fmt(v)}</p></div>`
+      : t === 'taps' ? `<div class="center"><p class="lead">You tapped</p><p class="huge">${view.n2}</p><p class="tag ${v === 0 ? 'good' : ''}">${c.fmt(v)}</p></div>`
+      : `<div>${chCanvas('Your result')}<p class="big sm" style="text-align:center; margin-top:14px">${c.fmt(v)}</p></div>`;
+    side = G.prac ? `<button class="btn" data-act="chReal">Now for real</button><p class="muted">That one does not count.</p>` : `<button class="btn" data-act="chNext">${chAfter() !== undefined || (t === 'blind' && !G.night) ? 'Pass on' : 'See who won'}</button>`;
+  } else if (ph === 'vote') {
+    head = chTag('Everyone: tap the best one');
+    stage = `<div class="chgal">${view.order.map((p, k) => `<button data-act="chVote" data-i="${p}" aria-label="Drawing ${k + 1}"><img src="${G.pics[p]}" alt=""><span>${k + 1}</span></button>`).join('')}</div>`;
+    side = `<p class="muted">Each one is meant to be ${G.subject}. Agree on a winner, then tap it.</p>`;
+  } else {
+    const names = G.win.map(i => G.players[i]).join(' and '), tie = G.win.length > 2;
+    head = tie ? chTag(`A ${G.win.length}-way tie`, 'good') : G.win.length ? chTag(`${esc(names)} ${G.win.length > 1 ? 'share it' : 'wins'}`, 'good') : chTag('Nobody wins this one', 'bad');
+    stage = t === 'blind' ? `<div class="chgal">${chIn().map(i => `<figure class="${G.win.includes(i) ? 'won' : ''}"><img src="${G.pics[i]}" alt="Drawing by ${esc(G.players[i])}"><span>${esc(G.players[i])}</span></figure>`).join('')}</div>`
+      : `<div class="list">${G.order.map(i => `<div class="row"><span>${G.win.includes(i) ? '👑 ' : ''}${esc(G.players[i])}</span><span class="st">${c.fmt(G.res[i], G)}</span></div>`).join('')}</div>` + (t === 'crowd' ? `<p class="lead">There were <strong>${G.n}</strong> ${G.thing}</p>` : t === 'bowl' ? `<p class="lead">In the bowl: ${G.items.map(o => `${o.n} ${o.e}`).join(', ')}</p>` : '');
+    side = G.night ? `<button class="btn" data-act="${G.night.k + 1 < G.night.list.length ? 'nightNext' : 'nightEnd'}">${G.night.k + 1 < G.night.list.length ? 'Next challenge' : 'Crown the champion'}</button>` + nightTable() : againBtns(t) + board(t);
+  }
+  return page(INFO[t][2], frame(head, stage, side), 'home', ph !== 'done' || !!G.night);
+};
+function chFinish(){
+  const t = G.type, hi = CH[t].hi, val = i => t === 'crowd' || t === 'bowl' ? G.res[i].off : t === 'predict' ? G.res[i].v : G.res[i], all = chIn();
+  if (t === 'match') { G.order = all; G.win = all.filter(i => !chDup(i) && !G.out[i]); }
+  else if (t === 'low') {
+    const once = i => G.res.filter(x => x === G.res[i]).length === 1;
+    G.order = all.sort((a, b) => G.res[a] - G.res[b]); G.win = G.order.filter(once).slice(0, 1);
+  } else if (t !== 'blind') {
+    G.order = all.sort((a, b) => hi ? val(b) - val(a) : val(a) - val(b));
+    // results that read the same on screen are a tie, and a score of nothing never wins
+    const show = i => val(i).toFixed(1);
+    G.win = G.order.filter(i => show(i) === show(G.order[0]) && !(hi && val(i) <= 0));
+  }
+  G.win.forEach(i => award(t, G.players[i], 1)); if (G.night) nightScore(); save(); go('ch', {ph: 'done'}); if (G.win.length) cheer(); else snd('lose');
+}
+// One place decides what follows a turn, whether it was played or skipped
+function chNext(){
+  const nx = chAfter();
+  if (nx !== undefined) { G.i = nx; return go('ch', {ph: 'hand'}); }
+  if (G.type === 'sides') return chSides();
+  if (G.type === 'match') { G.out = []; return go('ch', {ph: 'judge'}); }
+  if (G.type === 'blind' && chIn().length > 1) return go('ch', {ph: 'vote', order: shuffle(chIn())});
+  if (G.type === 'blind') G.win = chIn();
+  chFinish();
+}
+function chSides(){
+  const who = chIn(), n = who.length, pk = G.picks;
+  who.forEach((p, k) => { if (n < 2) return; if (pk[p] > pk[who[(k + 1) % n]]) G.pts[p]++; if (pk[p] < pk[who[(k + n - 1) % n]]) G.pts[p]++; });
+  who.forEach(p => { if (who.filter(q => pk[q] === pk[p]).length > 1) G.pts[p] = 0; });
+  go('ch', {ph: 'round'});
+}
+const chLater = (fn, ms) => { const round = G, v = view; setTimeout(() => { if (G === round && view === v) fn(); }, ms); };
+A.chLook = () => { view.on = true; render(); snd('ding'); chLater(() => go('ch', {ph: 'hand'}), G.look * 1000); };
+A.chSkip = () => { G.skip[G.i] = true; chNext(); };
+A.chReal = () => go('ch', {ph: 'hand'});
+A.chGo = el => { G.prac = !!(el && el.dataset.p); if (G.prac) { G.tried[G.i] = true; if (G.type === 'half') G.pshape = chShape(G.hard); }
+  go('ch', {ph: 'play', num: '', taps: 0, count: 0, goal: 0, cnt: [0, 0, 0, 0]});
+  if (G.type === 'taps' && G.hard) { const v = view, noise = () => { if (view !== v) return; const e = document.getElementById('chNoise'); if (e) { e.textContent = 1 + rnd(60); chLater(noise, 350 + rnd(500)); } }; noise(); } };
+A.chKey = el => { const k = el.dataset.k;
+  if (k === 'ok') { if (!view.num) return; const g = +view.num; G.guess[G.i] = g; G.res[G.i] = {i: G.i, off: Math.abs(g - G.n)}; snd('ding'); return chNext(); }
+  view.num = k === 'del' ? view.num.slice(0, -1) : (view.num + k).slice(0, 3).replace(/^0+/, '');
+  document.getElementById('chNum').textContent = view.num || '?'; };
+A.chTap = el => { if (view.ph !== 'play') return; view.taps++; snd('tick'); pulse(el, 'hit'); };
+A.chTapDone = () => { if (!view.taps) return; const n2 = view.taps, off = Math.abs(n2 - chTarget()); if (G.prac) G.pres = off; else G.res[G.i] = off; go('ch', {ph: 'shown', n2}); if (!off && !G.prac) cheer(); };
+A.chNext = () => chNext();
+A.chVote = el => { G.win = [+el.dataset.i]; chFinish(); };
+A.chBlindDone = () => {
+  if (!view.strokes || !view.strokes.length) { view.err = 'Draw something first'; document.querySelector('.err').textContent = view.err; return; }
+  const c = document.createElement('canvas'); c.width = c.height = 300; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 300, 300); x.strokeStyle = '#12182E'; x.lineWidth = 4; x.lineCap = x.lineJoin = 'round';
+  view.strokes.forEach(s => chPath(x, s)); G.pics[G.i] = c.toDataURL('image/png'); chNext();
+};
+function chPath(x, p){ x.beginPath(); x.moveTo(p[0][0], p[0][1]); p.forEach(q => x.lineTo(q[0] + .01, q[1])); x.stroke(); }
+// Drawing pad. Everything is worked out in a 300 by 300 square, whatever size it is on screen.
+function chPad(){
+  const cv = document.getElementById('chfx'); if (!cv) return;
+  const poly = G.prac ? G.pshape : G.shape;
+  const x = cv.getContext('2d'), t = G.type, v = view;
+  const clear = () => { x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, 300, 300); x.lineCap = x.lineJoin = 'round'; };
+  const stroke = (p, col, w) => { if (!p.length) return; x.strokeStyle = col; x.lineWidth = w; chPath(x, p); };
+  const shape = () => { x.beginPath(); poly.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.fillStyle = '#C873F2'; x.fill(); };
+  const cut = (a, b, col) => { const dx = b[0] - a[0], dy = b[1] - a[1], k = 600 / (Math.hypot(dx, dy) || 1);
+    stroke([[a[0] - dx * k, a[1] - dy * k], [b[0] + dx * k, b[1] + dy * k]], col, 3); };
+  clear(); if (t === 'half') shape();
+  if (v.ph === 'shown') { const s = v.show;
+    if (t === 'circle') { stroke(s.p, '#59F1FF', 5); x.setLineDash([5, 7]); x.strokeStyle = '#FFE81F'; x.lineWidth = 2; x.beginPath(); x.arc(s.c[0], s.c[1], s.r, 0, 7); x.stroke(); x.setLineDash([]); }
+    if (t === 'half') cut(s.a, s.b, '#FFFFFF');
+    if (t === 'line') { stroke(s.p, '#59F1FF', 3); if (s.hit) { x.fillStyle = '#FF66AA'; x.beginPath(); x.arc(s.hit[0], s.hit[1], 7, 0, 7); x.fill(); } }
+    return; }
+  let id = null, pts = [], len = [0], over = false;
+  const at = e => { const r = cv.getBoundingClientRect(); return [Math.max(2, Math.min(298, (e.clientX - r.left) / r.width * 300)), Math.max(2, Math.min(298, (e.clientY - r.top) / r.height * 300))]; };
+  const say = m => { v.err = m; const e = document.querySelector('.err'); if (e) e.textContent = m; };
+  const done = (res, show) => { if (over) return; over = true; if (G.prac) G.pres = res; else G.res[G.i] = res; go('ch', {ph: 'shown', show}); snd('ding'); };
+  const lineEnd = hit => done(len[len.length - 1], {p: pts, hit});
+  cv.addEventListener('pointerdown', e => { if (id !== null || over || performance.now() < lockUntil) return; e.preventDefault(); id = e.pointerId; try { cv.setPointerCapture(id); } catch (err) {}
+    pts = [at(e)]; len = [0]; say(t === 'line' ? `${G.secs} seconds, go` : ' ');
+    const mine = pts;
+    if (t === 'blind') (v.strokes || (v.strokes = [])).push(pts);
+    if (t === 'line') chLater(() => { if (id !== null && pts === mine) lineEnd(null); }, G.secs * 1000); });
+  cv.addEventListener('pointermove', e => { if (e.pointerId !== id || over) return; const q = at(e), a = pts[pts.length - 1], d = Math.hypot(q[0] - a[0], q[1] - a[1]); if (d < 3) return;
+    const total = len[len.length - 1] + d;
+    if (t === 'line') {
+      // crossing, or touching, any part of the line further back than the last little bit ends the go
+      for (let i = 1; i < pts.length && len[i] < total - d - 9; i++)
+        if (chCross(a, q, pts[i - 1], pts[i]) || chSegDist(q, pts[i - 1], pts[i]) < 3) { pts.push(q); len.push(total); return lineEnd(q); }
+    }
+    pts.push(q); len.push(total);
+    if (t === 'blind') return;                                  // no ink on screen
+    clear(); if (t === 'half') { shape(); cut(pts[0], q, 'rgba(255,255,255,.7)'); } else stroke(t === 'circle' && G.hard ? pts.slice(-9) : pts, '#59F1FF', t === 'line' ? 3 : 5); });
+  const up = e => { if (e.pointerId !== id || over) return; id = null;
+    if (t === 'line') return lineEnd(null);
+    if (t === 'circle') { const c = chRound(pts); if (!c) { clear(); return say('That was not a full, big circle. Try again.'); } return done(c.score, {p: pts, c: c.c, r: c.r}); }
+    if (t === 'half') { const a = pts[0], b = pts[pts.length - 1], tot = chArea(poly), part = chArea(chClip(poly, a, b, 1)) / tot * 100, small = Math.min(part, 100 - part);
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 25 || small < 1) { clear(); shape(); return say('Swipe right across the shape.'); }
+      return done(small, {a, b}); }
+  };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', e => { if (e.pointerId !== id || over) return; id = null; if (t === 'blind') return; clear(); if (t === 'half') shape(); say('The touch was interrupted. Try again.'); });
+}
+
+/* ---- second set of challenges: secret picks, bluffing and quick talking ---- */
+const CH_NAME = ['animals', 'fruit and vegetables', 'countries', 'things in a kitchen', 'sports', 'things you take to the beach', 'things that are red', 'towns or cities', 'things with wheels', 'items of clothing', 'things in a bathroom', 'kinds of bird', 'things you can ride', 'ice cream flavours', 'things that make a noise', 'jobs', 'things in a garden', 'musical instruments', 'things that are round', 'breakfast foods', 'small pets', 'things at a birthday party', 'things that fly', 'drinks', 'tools', 'things in a school bag', 'sea creatures', 'things that are cold', 'hobbies', 'things in a supermarket', 'board and card games', 'things made of wood', 'trees and flowers', 'things you plug in'];
+const CH_MATCH = ['a fruit', 'a farm animal', 'a colour', 'a sport', 'a country', 'a pizza topping', 'a pet', 'a vegetable', 'something at the beach', 'a day of the year people celebrate', 'something in a fridge', 'a zoo animal', 'a school subject', 'a kind of weather', 'something you wear on your head', 'an ice cream flavour', 'a breakfast food', 'a musical instrument', 'a kind of fish', 'something sticky', 'a job', 'a way to travel', 'a drink', 'something you take camping', 'a flower', 'a board game', 'something in the sky', 'a sandwich filling'];
+const CH_LETTERS = ['S', 'C', 'P', 'B', 'T', 'M', 'F', 'D', 'R', 'H', 'A', 'G', 'L', 'W', 'N'];
+const chDeck = list => shuffle(list);
+const chNorm = w => { let s = w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '').replace(/^(a|an|the)(?=.{3})/, '');
+  if (s.length > 3) s = /ies$/.test(s) ? s.slice(0, -3) + 'y' : /(o|ch|sh|x)es$/.test(s) ? s.slice(0, -2) : s.replace(/s$/, ''); return s; };
+const chChips = (list, act) => `<div class="chips chnums">${list.map(k => `<button class="chip" data-act="${act}" data-k="${k}">${k}</button>`).join('')}</div>`;
+const chRange = (a, b) => Array.from({length: b - a + 1}, (_, i) => a + i);
+
+function chSetup(type){
+  const n = G.players.length;
+  if (type === 'low') G.max = G.hard ? n + 1 : Math.max(6, n + 3);
+  if (type === 'sides') { G.max = G.hard ? Math.max(6, n + 1) : Math.max(10, n + 3); G.round = 1; G.pts = G.players.map(() => 0); G.picks = []; }
+  if (type === 'predict') G.deck = chDeck(CH_NAME);
+  if (type === 'match') { const list = G.hard ? CH_FEW : CH_MATCH.filter(x => !CH_FEW.includes(x)); G.subject = list[rnd(list.length)]; }
+  if (type === 'words') G.letters = chDeck(G.hard ? CH_LETTERS : ['S', 'C', 'P', 'B', 'T', 'M']);
+  if (type === 'bowl') { const things = shuffle(['🍓', '🍋', '🐸', '🎈', '🔑', '⚽', '🧦', '🍩', '🦆', '🥕', '🍄', '🐝', '🌟', '🚗', '🥄', '🧀', '🐢', '🎲']).slice(0, G.hard ? 4 : 3);
+    G.items = things.map(e => ({e, n: 2 + rnd(G.hard ? 6 : 4)}));
+    const all = G.items.flatMap(o => Array(o.n).fill(o.e)), spots = shuffle(chRange(0, 35));
+    G.spots = shuffle(all).map((e, i) => [(spots[i] % 6) * 15.5 + 2 + Math.random() * 3, Math.floor(spots[i] / 6) * 15.5 + 2 + Math.random() * 3, rnd(70) - 35, e]); }
+}
+const chDup = i => G.res.filter((w, j) => chNorm(w) === chNorm(G.res[i])).length > 1;
+
+// Challenge night: five different challenges, one running total, one champion
+const NIGHT_LEN = [3, 5, 8], TEAMS = ['🟠 Orange team', '🔵 Blue team'];
+const nightOpt = () => S.night || (S.night = {len: 5, teams: false, off: []});
+const nightFit = n => Object.keys(CH).filter(t => n >= GAMES[t].min && !nightOpt().off.includes(t));
+function nightStart(players){
+  const o = nightOpt(), list = shuffle(nightFit(players.length)).slice(0, o.len), N = {players, list, k: 0, total: players.map(() => 0), team: null, wins: [0, 0]};
+  if (o.teams && players.length >= 4) { G = {type: 'night', players, night: N}; nightMix(); return go('teams', {}); }
+  chNight(N);
+}
+// two teams as even as they can be, drawn at random
+function nightMix(){ const N = G.night, n = N.players.length, big = rnd(2), mix = shuffle(N.players.map((_, i) => i)); N.team = Array(n); mix.forEach((p, k) => { N.team[p] = k % 2 ? 1 - big : big; }); }
+const teamNames = (N, k) => N.players.filter((_, i) => N.team[i] === k).map(esc).join(', ');
+V.teams = () => { const N = G.night;
+  return page('Challenge night', frame(chTag('Two teams'), `<div class="list">${TEAMS.map((t, k) => `<div class="row"><span><strong>${t}</strong><br>${teamNames(N, k)}</span></div>`).join('')}</div>`,
+    `<p class="muted">Everyone still plays. The team with the better average wins each challenge, so uneven teams are fair.</p><button class="btn" data-act="teamGo">Start with these teams</button><button class="btn alt" data-act="teamMix">Mix the teams up</button>`), 'home'); };
+A.teamMix = () => { nightMix(); render(); };
+A.teamGo = () => chNight(G.night);
+function nightSetup(sel){
+  const o = nightOpt(), fit = nightFit(sel.length).length, few = fit < o.len;
+  return `<section><h2>How many challenges?</h2><div class="seg tri">${NIGHT_LEN.map(k => `<button class="${o.len === k ? 'on' : ''}" data-act="nightLen" data-k="${k}" aria-pressed="${o.len === k}">${k}</button>`).join('')}</div>` +
+      (few && sel.length > 1 ? `<p class="note">Only ${fit} of the chosen challenges ${fit === 1 ? 'suits' : 'suit'} ${sel.length} players, so there will be ${fit}.</p>` : '') + `</section>` +
+    `<section><h2>Who against who?</h2><div class="seg">${[[0, 'Solo'], [1, 'Two teams']].map(x => `<button class="${!!o.teams === !!x[0] ? 'on' : ''}" data-act="nightTeams" data-k="${x[0]}" aria-pressed="${!!o.teams === !!x[0]}">${x[1]}</button>`).join('')}</div>` +
+      `<p class="muted">${o.teams ? (sel.length < 4 ? 'Teams need at least 4 players. With fewer, everyone plays solo.' : 'The app draws two teams at random, and you can mix them up.') : 'Everyone plays for themselves.'}</p></section>` +
+    `<section><h2>Which challenges?</h2><div class="chips">${Object.keys(CH).map(t => { const on = !o.off.includes(t); return `<button class="chip${on ? ' on' : ''}" data-act="nightPick" data-k="${t}" aria-pressed="${on}">${esc(GAMES[t].t)}</button>`; }).join('')}</div>` +
+      `<p class="muted">Tap any you would rather leave out.</p></section>`;
+}
+A.nightLen = el => { nightOpt().len = +el.dataset.k; save(); render(); };
+A.nightTeams = el => { nightOpt().teams = el.dataset.k === '1'; save(); render(); };
+A.nightPick = el => { const o = nightOpt(), k = el.dataset.k, was = o.off;
+  o.off = was.includes(k) ? was.filter(x => x !== k) : was.concat(k);
+  if (!nightFit(Math.max(2, selected().length)).length) { o.off = was; return toast('Keep at least one challenge'); }
+  save(); render(); };
+function chNight(N){
+  // a different person goes first each time, and the order round the room stays the same
+  const n = N.players.length, turn = N.k % n, order = N.players.slice(turn).concat(N.players.slice(0, turn));
+  N.turn = turn; chStart(N.list[N.k], order, N);
+}
+// first place scores as many points as there are players, second one fewer, and so on; in the secret-answer and voting games only a winner scores
+function nightScore(){
+  const N = G.night, t = G.type, n = G.players.length;
+  const val = i => (t === 'crowd' || t === 'bowl' ? G.res[i].off : t === 'predict' ? G.res[i].v : G.res[i]).toFixed(1);
+  const who = chIn();
+  G.got = G.players.map((_, i) => {
+    if (G.skip[i]) return 0;
+    if (t === 'match' || t === 'blind' || t === 'low') return G.win.includes(i) ? n : 0;
+    const hi = CH[t].hi; if (hi && +val(i) <= 0) return 0;
+    return n - who.filter(j => hi ? +val(j) > +val(i) : +val(j) < +val(i)).length; });
+  G.got.forEach((p, i) => { N.total[(i + N.turn) % n] += p; });
+  if (N.team) {
+    const avg = [0, 1].map(k => { const m = who.filter(i => N.team[(i + N.turn) % n] === k); return m.length ? m.reduce((s, i) => s + G.got[i], 0) / m.length : 0; });
+    N.won = avg[0] === avg[1] ? (avg[0] ? [0, 1] : []) : [avg[0] > avg[1] ? 0 : 1];
+    N.won.forEach(k => { N.wins[k]++; });
+  }
+}
+function nightTable(){
+  const N = G.night, max = Math.max(...N.total);
+  if (N.team) return `<section class="scores"><h2>Challenge night, ${N.k + 1} of ${N.list.length}</h2><p class="lead">${N.won.length === 2 ? 'A tie, so both teams score' : N.won.length ? `${TEAMS[N.won[0]]} wins this one` : 'Neither team scores'}</p>` +
+    `<div class="list">${TEAMS.map((t, k) => `<div class="row"><span><strong>${t}</strong><br>${teamNames(N, k)}</span><span class="st">${N.wins[k]}</span></div>`).join('')}</div></section>`;
+  return `<section class="scores"><h2>Challenge night, ${N.k + 1} of ${N.list.length}</h2><div class="list">${N.players.map((p, i) => i).sort((a, b) => N.total[b] - N.total[a]).map(i => {
+    const got = G.got[(i - N.turn + N.players.length) % N.players.length];
+    return `<div class="row"><span>${max && N.total[i] === max ? '👑 ' : ''}${esc(N.players[i])}</span><span class="st">${N.total[i]} (+${got})</span></div>`; }).join('')}</div></section>`;
+}
+V.champ = () => {
+  if (G.night.team) { const N = G.night, best = Math.max(...N.wins), top = [0, 1].filter(k => N.wins[k] === best);
+    return page('Challenge night', frame(chTag('The results are in', 'good'), `<div class="center"><p class="huge">🏆</p><p class="big sm">${top.length > 1 ? 'It is a draw' : TEAMS[top[0]]}</p><p class="lead">${N.wins[0]} to ${N.wins[1]}</p></div>`,
+      `<div class="list">${TEAMS.map((t, k) => `<div class="row"><span><strong>${t}</strong><br>${teamNames(N, k)}</span><span class="st">${N.wins[k]}</span></div>`).join('')}</div>` + endBtns('Another challenge night', 'nightAgain', 'night') + board('night')), 'home'); }
+  const N = G.night, max = Math.max(...N.total), names = N.players.filter((_, i) => N.total[i] === max);
+  return page('Challenge night', frame(chTag('The results are in', 'good'), `<div class="center"><p class="huge">🏆</p><p class="big">${names.map(esc).join(' and ')}</p><p class="lead">${names.length > 1 ? 'share the title' : 'is the champion'} with ${max} points</p></div>`,
+    `<div class="list">${N.players.map((p, i) => i).sort((a, b) => N.total[b] - N.total[a]).map(i => `<div class="row"><span>${esc(N.players[i])}</span><span class="st">${N.total[i]}</span></div>`).join('')}</div>` +
+    endBtns('Another challenge night', 'nightAgain', 'night') + board('night')), 'home');
+};
+A.nightNext = () => { const N = G.night; N.k++; chNight(N); };
+A.nightEnd = () => { const N = G.night, max = Math.max(...N.total);
+  if (N.team) { if (N.wins[0] !== N.wins[1]) N.players.forEach((p, i) => { if (N.team[i] === (N.wins[0] > N.wins[1] ? 0 : 1)) award('night', p, 1); }); }
+  else if (max) N.players.forEach((p, i) => { if (N.total[i] === max) award('night', p, 1); }); save(); go('champ'); cheer(); };
+A.nightAgain = () => nightStart(G.night.players);
+
+const chNear = s => { const w = chIn(); return w[(w.indexOf(G.i) + s + w.length) % w.length]; };
+// the screens that differ from the first set of games; returns null to use the shared ones
+function chView2(){
+  const t = G.type, ph = view.ph, name = G.players[G.i];
+  if (t === 'bowl' && ph === 'look') return view.on ? [chTag('Everyone look'), `<div class="crowd bowl">${G.spots.map(s => `<span style="left:${s[0].toFixed(1)}%;top:${s[1].toFixed(1)}%;transform:rotate(${s[2]}deg)">${s[3]}</span>`).join('')}</div>`, ''] : null;
+  if (ph === 'play') {
+    if (t === 'low') return [chTag(esc(name)), `<div class="center"><p class="lead">Pick a number. The lowest one that nobody else picks wins.</p>${chChips(chRange(1, G.max), 'chNum')}</div>`, `<p class="muted">Your pick stays secret.</p>`];
+    if (t === 'sides') return [chTag(`${esc(name)}, round ${G.round} of 3`), `<div class="center"><p class="lead">Go higher than <strong>${esc(G.players[chNear(1)])}</strong> and lower than <strong>${esc(G.players[chNear(-1)])}</strong>.</p>${chChips(chRange(1, G.max), 'chNum')}</div>`, `<p class="muted">Pick the same number as anyone and you both drop to nothing.</p>`];
+    if (t === 'match') return [chTag(esc(name)), `<div class="center"><p class="lead">Name <strong>${G.subject}</strong> that nobody else will say.</p></div>`,
+      `<div class="add"><input id="chWord" type="text" maxlength="24" placeholder="Your answer" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" data-enter="chWord" aria-label="Your secret answer"><button class="btn" data-act="chWord">Save</button></div>`];
+    if (t === 'predict') { const cat = G.deck[G.i % G.deck.length];
+      if (!view.goal) return [chTag(esc(name)), `<div class="center"><p class="lead">You will have ${G.secs} seconds to name <strong>${cat}</strong>. How many can you promise?</p>${chChips(chRange(3, 20), 'chGoal')}</div>`, `<p class="muted">Make your target and you score it. Miss by one and you score nothing.</p>`];
+      return [chTag(`${esc(name)}: ${cat}`), `<div class="center"><p class="huge" id="chCount">${view.count}</p><p class="lead">of ${view.goal}</p>${view.run ? `<button class="chtap" data-down="chAdd">+1</button>` : `<button class="btn" data-act="chRun">Start ${G.secs} seconds</button>`}<div id="clock" role="timer">${view.left}</div></div>`, `<p class="muted">Someone else holds the phone and taps once for each good answer. No repeats.</p>`]; }
+    if (t === 'words') { const l = G.letters[G.i % G.letters.length];
+      return [chTag(`${esc(name)}: words starting with ${l}`), `<div class="center"><p class="huge" id="chCount">${view.count}</p><button class="chtap" data-down="chSaid">${view.live ? 'Word' : 'Start'}</button><div class="chfuse" aria-hidden="true"><i id="chFuse" style="animation-duration:${G.gap}s"></i></div></div>`,
+        `<p class="muted">Someone else taps for each new word. Leave more than ${G.gap} seconds without one and it is over.</p><button class="btn quiet" data-act="chStop">Repeat or wrong letter: stop here</button>`]; }
+    if (t === 'bowl') return [chTag(esc(name)), `<div class="list">${G.items.map((o, k) => `<div class="row"><span class="chbig">${o.e}</span><span class="chstep"><button class="mini" data-act="chStep" data-k="${k}" data-n="-1" aria-label="One less ${o.e}">−</button><b id="chB${k}">${view.cnt[k]}</b><button class="mini" data-act="chStep" data-k="${k}" data-n="1" aria-label="One more ${o.e}">+</button></span></div>`).join('')}</div>`,
+      `<p class="muted">How many of each were in the bowl?</p><button class="btn" data-act="chBowl">Save my answer</button>`];
+  }
+  if (ph === 'round') return [chTag(`Round ${G.round} of 3`), `<div class="list">${chIn().map(i => `<div class="row"><span>${esc(G.players[i])}: picked <strong>${G.picks[i]}</strong></span><span class="st">${G.pts[i]} ${G.pts[i] === 1 ? 'point' : 'points'}</span></div>`).join('')}</div>`,
+    `<button class="btn" data-act="chRound">${G.round < 3 ? 'Next round' : 'See who won'}</button>`];
+  if (ph === 'judge') return [chTag('Check the answers'), `<div class="list">${chIn().map(i => { const p = G.players[i], out = chDup(i) || G.out[i];
+    return `<button class="row" data-act="chStrike" data-i="${i}" aria-pressed="${out}" ${chDup(i) ? 'disabled' : ''}><span>${esc(p)}: <strong>${esc(G.res[i])}</strong></span><span class="st${out ? ' out' : ''}">${out ? 'No point' : '+1'}</span></button>`; }).join('')}</div>`,
+    `<p class="muted">Matches are crossed off. Tap any other that should not count, such as two spellings of one thing.</p><button class="btn" data-act="chScore">Score it</button>`];
+  return null;
+}
+A.chNum = el => { const k = +el.dataset.k; snd('ding');
+  if (G.type === 'low') { G.res[G.i] = k; return chNext(); }
+  G.picks[G.i] = k; chNext(); };
+A.chRound = () => { if (G.round < 3) { G.round++; G.i = -1; G.picks = []; return chNext(); } G.res = G.pts.slice(); chFinish(); };
+A.chWord = () => { const e = document.getElementById('chWord'), w = e.value.trim(); if (!chNorm(w)) return e.focus(); G.res[G.i] = w; e.blur(); snd('ding'); chNext(); };
+A.chStrike = el => { const i = +el.dataset.i; G.out[i] = !G.out[i]; render(); };
+A.chScore = () => chFinish();
+A.chGoal = el => { view.goal = +el.dataset.k; view.count = 0; view.left = G.secs; render(); turnLock(400); };
+A.chRun = () => { view.run = true; render(); turnLock(300);
+  tick = setInterval(() => { view.left--; const c = document.getElementById('clock'); if (c) c.textContent = view.left; if (view.left <= 5 && view.left > 0) snd('tick');
+    if (view.left <= 0) { const got = view.count, goal = view.goal; buzz(); G.res[G.i] = {got, goal, v: got >= goal ? goal : 0}; go('ch', {ph: 'shown'}); snd(got >= goal ? 'win' : 'lose'); } }, 1000); };
+A.chAdd = () => { if (view.ph !== 'play' || !view.run) return; view.count++; document.getElementById('chCount').textContent = view.count; snd('tick'); };
+const chEndWords = () => { G.res[G.i] = view.count; buzz(); go('ch', {ph: 'shown'}); snd('lose'); };
+A.chSaid = el => { if (view.ph !== 'play' || performance.now() < lockUntil) return;
+  if (!view.live) { view.live = 1; el.textContent = 'Word'; } else { view.count++; document.getElementById('chCount').textContent = view.count; snd('tick'); }
+  const k = view.live = view.live + 1; pulse(el, 'hit'); pulse(document.getElementById('chFuse'), 'burn'); chLater(() => { if (view.live === k) chEndWords(); }, G.gap * 1000); };
+A.chStop = () => { if (view.live) chEndWords(); };
+A.chStep = el => { const k = +el.dataset.k; view.cnt[k] = Math.max(0, Math.min(12, view.cnt[k] + +el.dataset.n)); document.getElementById('chB' + k).textContent = view.cnt[k]; };
+A.chBowl = () => { G.res[G.i] = {cnt: view.cnt.slice(), off: G.items.reduce((s, o, k) => s + Math.abs(o.n - view.cnt[k]), 0)}; snd('ding'); chNext(); };
+
 // Secret Santa reveal
 A.santaWho = el => {
   const d = S.santa.draws[0], p = d.pairs[+el.dataset.i];
@@ -4331,6 +4761,10 @@ A.delExtra = el => { const n = pool()[+el.dataset.i]; S.extras = S.extras.filter
   if (!S.extras.length) view.edit = false; save(); render(); };
 A.level = el => { S.level = el.dataset.l; (S.lv || (S.lv = {}))[view.game] = S.level; save(); render(); };
 A.start = () => { const players = selected(); if (players.length < GAMES[view.game].min || players.length > (GAMES[view.game].max || 99)) return; S.lastPlayers = players.slice(); S.recent = [view.game].concat((S.recent || []).filter(x => x !== view.game)).slice(0, 3); save(); startGame(view.game, players); };
+A.fav = () => { const f = S.favs || [], id = view.game; S.favs = f.includes(id) ? f.filter(x => x !== id) : f.concat(id); save(); render(); };
+// a random game that suits however many are ticked
+A.surprise = () => { const n = selected().length, ids = Object.keys(INFO).filter(id => GAMES[id] && id !== 'santa' && (n < 2 || (n >= GAMES[id].min && n <= (GAMES[id].max || 99))));
+  const id = ids[rnd(ids.length)]; A.open({dataset: {g: id}}); toast(`How about ${GAMES[id].t}?`); };
 A.impStart = el => { S.impStart = el.dataset.k === '1'; save(); render(); };
 A.again = () => startGame(G.type, G.players);
 
@@ -4408,6 +4842,7 @@ A.wolfPhase = () => {
   G.day = !G.day; if (!G.day) G.rnd++;
   const sky = document.getElementById('wsky'), lab = document.getElementById('wlab'), btn = document.getElementById('wbtn'), body = document.getElementById('wbody');   // changed in place so the sky can fade across
   if (sky) sky.classList.toggle('day', G.day); if (lab) lab.textContent = (G.day ? 'Day ' : 'Night ') + G.rnd; if (btn) btn.textContent = G.day ? 'Night falls' : 'Morning comes';
+  const fold = app.querySelector('.wfold'); if (fold && G.rnd > 1) fold.open = false;      // by the second night the narrator knows the words
   if (body) body.className = 'wbody ' + (G.day ? 'isday' : 'isnight');
   snd(G.day ? 'bells' : 'howl'); turnLock(500);
 };
@@ -5123,7 +5558,7 @@ A.stopHit = () => {
 };
 A.stopNext = () => {
   if (G.i + 1 < G.players.length) { G.i++; return go('stopc', {ph: 'ready'}); }
-  let best = 0; G.times.forEach((t, i) => { if (Math.abs(t - G.target) < Math.abs(G.times[best] - G.target)) best = i; });
+  let best = -1; G.times.forEach((t, i) => { if (t != null && (best < 0 || Math.abs(t - G.target) < Math.abs(G.times[best] - G.target))) best = i; });
   const n = G.players[best]; award('stopc', n, 1); save(); go('stopc', {ph: 'end'});
   fxRain(60, [COL[best % COL.length], '#FFD84A', '#FFFFFF']); snd('win');
 };
@@ -5371,7 +5806,32 @@ function tagFit(){
   tg.style.marginBottom = ''; const lh = parseFloat(getComputedStyle(tg).lineHeight) || 30;
   tg.style.marginBottom = Math.max(0, Math.round(lh * 2 + 12 - tg.offsetHeight)) + 'px';
 }
+// Games played strictly in turn let the group pass over somebody who has left the room. Each entry: when it is safe, and how the turn moves on.
+const SKIP = {
+  who: [() => view.ph === 'ready', () => A.whoNext()], tod: [() => !view.kind, () => A.todNext()], char: [() => view.ph === 'ready', () => A.charNext()],
+  quiz: [() => view.ph === 'ask', () => A.quizNext()], cups: [() => view.ph === 'ready', () => A.cupNext()], wheel: [() => view.ph === 'ready', () => A.wheelNext()],
+  stopc: [() => view.ph === 'ready' && (G.i + 1 < G.players.length || G.times.some(t => t != null)), () => A.stopNext()],
+  pump: [() => !G.done && !G.popping, () => { G.turn++; G.passT = 0; render(); }],
+  pairs: [() => !G.done && !G.lock && !(G.open || []).length, () => { G.turn++; render(); }],
+  dots: [() => !G.done && !G.pend, () => { G.turn = (G.turn + 1) % G.players.length; G.again = false; render(); }]
+};
+const canSkip = () => SKIP[view.n] && G && G.players && G.players.length > 1 && SKIP[view.n][0]();
+A.skipTurn = () => { if (canSkip()) SKIP[view.n][1](); };
+function skipBtn(){
+  if (!canSkip()) return;
+  const at = app.querySelector('main .side') || app.querySelector('main'), n = esc(G.players[(G.type === 'stopc' ? G.i : G.turn) % G.players.length]);
+  at.insertAdjacentHTML('beforeend', `<div class="under"><button class="btn quiet" data-act="skipTurn" data-confirm="Tap again to skip ${n}">Skip ${n}'s turn</button></div>`);
+}
+function padFit(){
+  app.querySelectorAll('.firebox .pad2>span').forEach(s => { s.classList.remove('two'); s.style.fontSize = '';
+    let px = parseFloat(getComputedStyle(s).fontSize);
+    while (s.scrollWidth > s.clientWidth && px > 12) s.style.fontSize = --px + 'px';
+    if (s.scrollWidth > s.clientWidth) s.classList.add('two'); });
+}
 function after(){
+  skipBtn();
+  if (view.n === 'fire') padFit();
+  if (view.n === 'ch') chPad();
   tagFit();
   const h = document.getElementById('hold');
   if (h) {
