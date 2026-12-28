@@ -2812,6 +2812,7 @@ const GAMES = {
   pump: {t:'Balloon pump', min:2, lv:['A small balloon','A bigger balloon and longer nerves']},
   stopc: {t:'Stop the clock', min:2, lv:['Stop at 5 seconds. The clock hides after 3','Stop at 10 seconds. The clock hides after 2']},
   quick: {t:'Quick draw', min:2, max:5, lv:['Tap when the screen says go','Watch out for false starts']},
+  beans: {t:'Count the beans', min:2, lv:['Fewer to count','Far too many to count']},
   night: {t:'Challenge night', min:2, lv:['Gentler versions of every challenge','The full-strength versions']},
   horse: {t:'Horse or toaster', min:2, lv:['Two cards','Three cards']},
   copy: {t:'Copycat', min:2, lv:['4 pads, shown slowly','6 pads, shown fast']},
@@ -2830,7 +2831,7 @@ const GAMES = {
   words: {t:'Keep talking', min:2, lv:['Common letters and 5-second pauses','Any letter and 3-second pauses']}
 };
 
-const VERSION = '4.1'; // bump this with each change, and the cache name in sw.js
+const VERSION = '4.2'; // bump this with each change, and the cache name in sw.js
 
 /* ---------- storage ---------- */
 const KEY = 'pass-the-phone-v1';
@@ -2840,7 +2841,7 @@ const store = {
   set(v){ try { window.localStorage.setItem(KEY, v); } catch (e) { memStore = v; } }
 };
 const blank = () => ({v:1, santa:{people:[], limit:'', pin:'', draws:[]}, extras:[], selected:null, lastPlayers:[],
-  level:'easy', lv:{}, recent:[], big:false, timer:120, cat:'any', mute:false, music:true, impAll:'off', impStart:true, rockets:{}, numOne:false, favs:[], hall:{wins:{}, titles:{}, recs:{}}, night:{len:5, teams:false, off:[]}, cupSpeed:'easy', scores:{imp:{}, who:{}}, theme:'xmas', tally:{}});
+  level:'easy', lv:{}, recent:[], big:false, timer:120, cat:'any', mute:false, music:true, impAll:'off', impStart:true, rockets:{}, numOne:false, bean:'', favs:[], hall:{wins:{}, titles:{}, recs:{}}, night:{len:5, teams:false, off:[]}, cupSpeed:'easy', scores:{imp:{}, who:{}}, theme:'xmas', tally:{}});
 function load(){
   try { const r = JSON.parse(store.get()); if (r && r.v === 1 && r.santa) { const o = Object.assign(blank(), r); if (!o.tally || o.tally.elves !== undefined) o.tally = {}; if (!THEMES[o.theme]) o.theme = 'xmas'; return o; } } catch (e) {}
   return blank();
@@ -2890,6 +2891,7 @@ const snd = (() => {
     thud: () => tone(120, .16, {to: 70, vol: .22}),
     crunch: () => { for (let i = 0; i < 4; i++) noise(.05, {at: i * .055, f: 1600 + Math.random() * 1800, vol: .24, type: 'bandpass'}); },
     go: () => tone(1100, .22, {type: 'square', vol: .09}),
+    toot: () => { const f = 70 + Math.random() * 90, n = 2 + rnd(3); for (let i = 0; i < n; i++) tone(f * (1 - i * .07), .06, {at: i * .045, type: 'sawtooth', vol: .2}); noise(.14, {f: 320, vol: .09}); },
     beat: () => tone(1180, .06, {type: 'square', vol: .12}),
     ...Object.fromEntries([392, 494, 587, 784, 330, 659].map((f, i) => ['n' + i, () => tone(f, .26, {type: 'triangle', vol: .16})])),
     tick: () => tone(1500, .03, {type: 'square', vol: .05}),
@@ -3030,7 +3032,7 @@ const TUNES = {
          'E6:2 _:2 E6:2 D6:2 B5:2 G5:2 B5:4  E6:2 _:2 E6:2 D6:2 B5:2 D6:2 E6:4  G6:2 E6:2 C6:2 E6:2 G5:2 C6:2 E6:4  D6:2 D6:2 A5:2 F#5:2 D5:4 _:4',
     drums: {k: 'x---x---x---x---', c: '----x-------x---', h: '--x---x---x---x-'}}
 };
-const TRACK_FOR = {three: 'puzzle', noise: 'showtime', monster: 'spooky', tlb: 'sneaky', grape: 'stakeout', horse: 'cheeky', copy: 'arcade', beat: 'groove', chain: 'cheeky', night: 'happy', circle: 'puzzle', half: 'puzzle', crowd: 'happy', taps: 'cheeky', line: 'puzzle', blind: 'cheeky', low: 'sneaky', sides: 'sneaky', predict: 'happy', match: 'puzzle', bowl: 'happy', words: 'cheeky', dots: 'puzzle', chomp: 'puzzle', cups: 'fair', bomb: 'sneaky', race: 'happy', wheel: 'cheeky', imp: 'tense', spy: 'sneaky', agent: 'stakeout', wolf: 'spooky', fire: 'happy', pump: 'fair', stopc: 'ticktock', quick: 'arcade', char: 'showtime', rps: 'duel',
+const TRACK_FOR = {beans: 'cheeky', three: 'puzzle', noise: 'showtime', monster: 'spooky', tlb: 'sneaky', grape: 'stakeout', horse: 'cheeky', copy: 'arcade', beat: 'groove', chain: 'cheeky', night: 'happy', circle: 'puzzle', half: 'puzzle', crowd: 'happy', taps: 'cheeky', line: 'puzzle', blind: 'cheeky', low: 'sneaky', sides: 'sneaky', predict: 'happy', match: 'puzzle', bowl: 'happy', words: 'cheeky', dots: 'puzzle', chomp: 'puzzle', cups: 'fair', bomb: 'sneaky', race: 'happy', wheel: 'cheeky', imp: 'tense', spy: 'sneaky', agent: 'stakeout', wolf: 'spooky', fire: 'happy', pump: 'fair', stopc: 'ticktock', quick: 'arcade', char: 'showtime', rps: 'duel',
   who: 'guest', tod: 'groove', mlt: 'cheeky', wyr: 'thisorthat', quiz: 'quiz', num: 'countdown', hang: 'puzzle', pairs: 'musicbox', oxo: 'march', four: 'dropit', santa: 'festive'};
 const GRINCH_TRACK = {xmas: 'festive', easter: 'spring', halloween: 'spooky', party: 'party'};
 const music = (() => {
@@ -3130,7 +3132,7 @@ function musicSync(){
   if (!want) return music.stop(.25);
   const c = audioCtx(); if (!c) return;
   music.play(want, c);
-  music.hush((view.n === 'ch' && view.ph === 'play' && ['copy', 'beat'].includes(G.type)) || (view.n === 'stopc' && view.ph === 'run') || (view.n === 'quick' && G && ['wait', 'fake', 'go'].includes(G.state)));
+  music.hush((view.n === 'ch' && G.kind === 'farts' && ['look', 'replay'].includes(view.ph)) || (view.n === 'ch' && view.ph === 'play' && ['copy', 'beat'].includes(G.type)) || (view.n === 'stopc' && view.ph === 'run') || (view.n === 'quick' && G && ['wait', 'fake', 'go'].includes(G.state)));
 }
 // Phones can pause web audio on their own (a call, a notification, locking the screen). Every touch wakes it again,
 // because a phone only lets sound restart from inside a touch.
@@ -3324,7 +3326,8 @@ const MENU = [
     ['pump','🎈','Balloon pump','Take turns pumping. Do not be the one who pops it.'],
     ['stopc','⏱️','Stop the clock','Stop a hidden clock as close to the target as you can.'],
     ['quick','⚡','Quick draw','First to tap when the screen says go.']]],
-  ['Silly games', [['cups','💩','Find the poo','It hides under a cup, the cups shuffle, and you point.'],
+  ['Silly games', [['beans','🥫','Count the beans','Twelve daft things to count, from beans to farts.'],
+    ['cups','💩','Find the poo','It hides under a cup, the cups shuffle, and you point.'],
     ['bomb','🦨','Stink bomb','Pass the skunk. Do not be holding it when it goes off.'],
     ['race','🐌','Silly race','Snails, ducks and llamas. Luck decides who wins.'],
     ['wheel','🎡','Wheel of silliness','Spin for a silly dare.']]],
@@ -3356,7 +3359,7 @@ const INFO = {}; MENU.forEach(grp => grp[1].forEach(g => { INFO[g[0]] = g; }));
 const catOf = id => MENU.findIndex(grp => grp[1].some(g => g[0] === id));   // which shelf a game sits on: 0 party, 1 quick, 2 silly, 3 classic, 4 challenges (shown first)
 // Find a game: how long a go lasts and how loud it gets. Anything not listed is quick, and anything not listed is quiet.
 const LONG = ['three', 'noise', 'monster', 'tlb', 'grape', 'imp', 'grinch', 'wolf', 'who', 'tod', 'spy', 'char', 'chain', 'hang', 'dots', 'night'];
-const NOISY = ['three', 'noise', 'tlb', 'horse', 'imp', 'grinch', 'wolf', 'who', 'tod', 'spy', 'char', 'quiz', 'mlt', 'wyr', 'bomb', 'race', 'wheel', 'cups', 'fire', 'pump', 'quick', 'night', 'predict', 'words'];
+const NOISY = ['beans', 'three', 'noise', 'tlb', 'horse', 'imp', 'grinch', 'wolf', 'who', 'tod', 'spy', 'char', 'quiz', 'mlt', 'wyr', 'bomb', 'race', 'wheel', 'cups', 'fire', 'pump', 'quick', 'night', 'predict', 'words'];
 const FIND = {n: 0, len: '', mood: '', on: false};               // starts afresh each time the app is opened
 const FINDS = [['n', 'How many of you?', [[0, 'Any'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6+']]], ['len', 'How long?', [['', 'Any'], ['quick', 'Quick'], ['long', 'Longer']]], ['mood', 'What mood?', [['', 'Any'], ['quiet', 'Quiet'], ['noisy', 'Noisy']]]];
 const suits = (id, n) => !n || (n >= GAMES[id].min && n <= (GAMES[id].max || 99));
@@ -3520,6 +3523,7 @@ V.setup = () => {
     h += `<section><h2>Level</h2><div class="seg${lvs.length === 3 ? ' tri' : ''}">${lvs.map((l, k) => `<button class="${k === at ? 'on' : ''}" data-act="level" data-l="${l}" aria-pressed="${k === at}">${l[0].toUpperCase() + l.slice(1)}</button>`).join('')}</div>` +
       `<p class="muted">${g.lv[at]}. Easy suits the youngest players.</p></section>`; }
   if (view.game === 'night') h += nightSetup(sel);
+  if (view.game === 'beans') h += `<section><h2>What will you count?</h2><div class="chips">${[['', '🎲 Surprise us'], ...Object.keys(BEANS).map(k => [k, `${BEANS[k].pic} ${BEANS[k].t}`])].map(([k, l]) => `<button class="chip${(S.bean || '') === k ? ' on' : ''}" data-act="beanPick" data-k="${k}" aria-pressed="${(S.bean || '') === k}">${l}</button>`).join('')}</div></section>`;
   if (view.game === 'grinch') h += `<section><h2>Theme</h2><div class="seg four">${Object.keys(THEMES).map(k => `<button class="${S.theme === k ? 'on' : ''}" data-act="theme" data-k="${k}" aria-pressed="${S.theme === k}">${THEMES[k].t}</button>`).join('')}</div>` +
     `<p class="muted">${(t => `${t.Crew} guard what is ${t.place}. One of them is secretly ${t.thief}.`)(THEMES[S.theme])}</p></section>`;
   if (view.game === 'fire' && sel.length) h += `<section><h2>Rockets</h2><div class="list">${sel.slice(0, g.max).map((n, i) => { const k = rocketOf(n, i);
@@ -4483,6 +4487,7 @@ const CH = {
   sides:  {brief: () => 'Three rounds. Score by picking higher than one neighbour and lower than the other. Match anyone and you lose your points.', hi: true, fmt: v => `${v} ${v === 1 ? 'point' : 'points'}`},
   predict:{brief: G => `Promise how many you can name in ${G.secs} seconds, then deliver.`, hi: true, fmt: v => v.v ? `${v.got} named, scores ${v.v}` : `${v.got} of ${v.goal}, scores 0`},
   match:  {brief: G => `Secretly name ${G.subject}. Score only if nobody else says it.`, fmt: v => esc(v)},
+  beans:  {brief: G => `${BEANS[G.kind].ask} Everyone looks together for ${G.look} seconds, then each of you guesses in secret.`, fmt: (v, G) => `${G.guess[v.i]}, ${v.off ? `out by ${v.off}` : 'spot on'}`},
   bowl:   {brief: G => `Everyone looks in the bowl together for ${G.look} seconds. Then each of you says how many of each there were.`, fmt: v => v.off ? `out by ${v.off}` : 'all correct'},
   words:  {brief: G => `Keep saying different words starting with your letter. Never stop for more than ${G.gap} seconds.`, hi: true, fmt: v => `${v} ${v === 1 ? 'word' : 'words'}`},
   line:   {brief: G => `Draw the longest line you can in ${G.secs} seconds. Keep your finger down and never cross your own line.`, hi: true, fmt: v => `${Math.round(v)} long`},
@@ -4546,6 +4551,7 @@ const CH_SETUP = {
   half(){ G.shape = chShape(G.hard); },
   blind(){ G.subject = pickOne(G.hard ? CH_TRICKY : CH_DRAW.filter(x => !CH_TRICKY.includes(x))); },
   crowd(){ G.look = G.hard ? 4 : 5; G.n = G.hard ? 23 + rnd(45) : 12 + rnd(19); G.thing = pickOne(CH_THINGS); G.spots = chScatter(Array(G.n).fill(G.thing), 10, 2.5, 25); },
+  beans: () => beanSetup(),
   bowl(){ G.look = G.hard ? 5 : 7; G.items = shuffle(CH_BOWL).slice(0, G.hard ? 4 : 3).map(e => ({e, n: G.hard ? 8 + rnd(11) : 6 + rnd(7)}));
     G.spots = chScatter(shuffle(G.items.flatMap(o => Array(o.n).fill(o.e))), 9, 2.4, 35); },
   low(){ const n = G.players.length; G.max = G.hard ? n + 1 : Math.max(6, n + 3); },
@@ -4570,7 +4576,8 @@ const chDup = i => G.res.filter((w, j) => chNorm(w) === chNorm(G.res[i])).length
 const chTag = (t, cls) => `<p class="tag ${cls || ''}" id="chTag">${t}</p>`;
 const chCanvas = label => `<canvas id="chfx" class="chpad" width="600" height="600" role="img" aria-label="${label}"></canvas>`;
 const chChips = (list, act) => `<div class="chips chnums">${list.map(k => `<button class="chip" data-act="${act}" data-k="${k}">${k}</button>`).join('')}</div>`;
-const chScene = () => `<div class="crowd${G.type === 'bowl' ? ' bowl' : ''}">${G.spots.map(s => `<span style="left:${s[0].toFixed(1)}%;top:${s[1].toFixed(1)}%;transform:rotate(${s[2]}deg)">${s[3]}</span>`).join('')}</div>`;
+const beanCanvas = () => `<canvas id="beanfx" class="chpad" width="600" height="600" role="img" aria-label="${BEANS[G.kind].ask}"></canvas>`;
+const chScene = () => G.type === 'beans' ? beanCanvas() : `<div class="crowd${G.type === 'bowl' ? ' bowl' : ''}">${G.spots.map(s => `<span style="left:${s[0].toFixed(1)}%;top:${s[1].toFixed(1)}%;transform:rotate(${s[2]}deg)">${s[3]}</span>`).join('')}</div>`;
 const chList = rows => `<div class="list">${rows.map(r => `<div class="row"><span>${r[0]}</span><span class="st">${r[1]}</span></div>`).join('')}</div>`;
 const chPadScreen = (name, extra) => { const brief = CH[G.type].brief(G);
   return [chTag(name), chCanvas(brief), `<p class="muted">${brief}</p><p class="err" aria-live="polite">${view.err || '&nbsp;'}</p>` + (extra || '')]; };
@@ -4579,7 +4586,10 @@ const TOASTER = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 24V12q
 const CARDS = [['🐴', 'Horse'], [TOASTER, 'Toaster'], ['🐙', 'Octopus']];
 const chCards = act => `<div class="hcards">${CARDS.slice(0, G.cards).map((c, k) => `<button data-act="${act}" data-k="${k}"><i aria-hidden="true">${c[0]}</i>${c[1]}</button>`).join('')}</div>`;
 const COPY = ['●', '▲', '■', '★', '◆', '✚'];
+const chGuessPad = (name, ask) => [chTag(name), `<div class="center"><p class="lead">${ask}</p><p class="huge" id="chNum">${view.num || '?'}</p></div>`,
+    `<div class="pad">${chRange(1, 9).map(k => `<button data-act="chKey" data-k="${k}">${k}</button>`).join('')}<button data-act="chKey" data-k="del" aria-label="Delete">⌫</button><button data-act="chKey" data-k="0">0</button><button data-act="chKey" data-k="ok" aria-label="Save my guess">✓</button></div>`];
 const CH_PLAY = {
+  beans: name => chGuessPad(name, `How many ${BEANS[G.kind].many}?`),
   horse(name){ const o = chNear(1), who = o === G.i ? 'Someone else' : esc(G.players[o]), n = view.streak;
     if (!view.step) return [chTag(`${who}, pick a card`), `<div class="center"><p class="lead">Do not let ${name} see.</p>${chCards('chPick')}</div>`, `<p class="muted">${n ? `${name} has ${n} in a row.` : 'You can say anything you like to put them off.'}</p>`];
     if (view.step === 'call') return [chTag(`${name}, what is it?`), `<div class="center"><div class="hcard back" aria-hidden="true">?</div>${chCards('chCall')}</div>`, `<p class="muted">${plural(n, 'right call')} so far.</p>`];
@@ -4592,8 +4602,7 @@ const CH_PLAY = {
   half: name => chPadScreen(name),
   line: name => chPadScreen(name),
   blind: name => chPadScreen(name, '<button class="btn" data-act="chBlindDone">Done</button>'),
-  crowd: name => [chTag(name), `<div class="center"><p class="lead">How many ${G.thing} were there?</p><p class="huge" id="chNum">${view.num || '?'}</p></div>`,
-    `<div class="pad">${chRange(1, 9).map(k => `<button data-act="chKey" data-k="${k}">${k}</button>`).join('')}<button data-act="chKey" data-k="del" aria-label="Delete">⌫</button><button data-act="chKey" data-k="0">0</button><button data-act="chKey" data-k="ok" aria-label="Save my guess">✓</button></div>`],
+  crowd: name => chGuessPad(name, `How many ${G.thing} were there?`),
   taps: name => [chTag(name), `<div class="center">${G.hard ? '<p class="huge chnoise" id="chNoise" aria-hidden="true">?</p>' : ''}<button class="chtap" data-down="chTap">Tap</button><p class="muted">Aim for ${chTarget()}.${G.hard ? ' Ignore the numbers.' : ''}</p></div>`,
     `<button class="btn alt" data-act="chTapDone">I have done ${chTarget()}</button>`],
   low: name => [chTag(name), `<div class="center"><p class="lead">Pick a number. The lowest one that nobody else picks wins.</p>${chChips(chRange(1, G.max), 'chNum')}</div>`, `<p class="muted">Your pick stays secret.</p>`],
@@ -4616,7 +4625,8 @@ const CH_PLAY = {
     `<p class="muted">How many of each were in the bowl?</p><button class="btn" data-act="chBowl">Save my answer</button>`]
 };
 const CH_SCREEN = {
-  look: () => view.on ? [chTag('Everyone look'), chScene(), '']
+  replay: () => [chTag('Count along'), beanCanvas(), `<p class="big sm chsaid"><span id="chNum">0</span> ${BEANS[G.kind].many}</p><button class="btn" data-act="beanBack">Back to the results</button>`],
+  look: () => view.on ? [chTag(G.type === 'beans' ? BEANS[G.kind].t : 'Everyone look'), chScene(), '']
     : [chTag('Everyone look'), `<div class="center"><p class="big sm">Put the phone where everyone can see</p><p class="lead">${CH[G.type].brief(G)}</p></div>`, `<button class="btn" data-act="chLook">Show them</button>`],
   hand(name){ return [chTag(`Pass to ${name}`), `<div class="center handoff"><p class="lead">Your task</p><p class="big">${name}</p><p class="lead">${CH[G.type].brief(G)}</p></div>`,
     `<button class="btn" data-act="chGo">I am ${name}, start</button>` +
@@ -4636,13 +4646,13 @@ const CH_SCREEN = {
   vote: () => [chTag('Everyone: tap the best one'), `<div class="chgal">${view.order.map((p, k) => `<button data-act="chVote" data-i="${p}" aria-label="Drawing ${k + 1}"><img src="${G.pics[p]}" alt=""><span>${k + 1}</span></button>`).join('')}</div>`,
     `<p class="muted">Each one is meant to be ${G.subject}. Agree on a winner, then tap it.</p>`],
   done(){ const t = G.type, w = G.win.length, N = G.night, more = N && N.k + 1 < N.list.length;
-    const answer = t === 'crowd' ? `<p class="lead">There were <strong>${G.n}</strong> ${G.thing}</p>` : t === 'bowl' ? `<p class="lead">In the bowl: ${G.items.map(o => `${o.n} ${o.e}`).join(', ')}</p>` : '';
+    const answer = t === 'beans' ? `<p class="lead">${beanSaid()}</p><button class="btn alt" data-act="beanAgain">Count them again</button>` : t === 'crowd' ? `<p class="lead">There were <strong>${G.n}</strong> ${G.thing}</p>` : t === 'bowl' ? `<p class="lead">In the bowl: ${G.items.map(o => `${o.n} ${o.e}`).join(', ')}</p>` : '';
     return [w ? chTag(w > 2 ? `A ${w}-way tie` : `${G.win.map(i => esc(G.players[i])).join(' and ')} ${w > 1 ? 'share it' : 'wins'}`, 'good') : chTag('Nobody wins this one', 'bad'),
       t === 'blind' ? `<div class="chgal">${chIn().map(i => `<figure class="${G.win.includes(i) ? 'won' : ''}"><img src="${G.pics[i]}" alt="Drawing by ${esc(G.players[i])}"><span>${esc(G.players[i])}</span></figure>`).join('')}</div>`
         : chList(G.order.map(i => [(G.win.includes(i) ? '👑 ' : '') + esc(G.players[i]), CH[t].fmt(G.res[i], G)])) + answer,
       N ? `<button class="btn" data-act="${more ? 'nightNext' : 'nightEnd'}">${more ? 'Next challenge' : 'Crown the champion'}</button>` + nightTable() : againBtns(t) + board(t)]; }
 };
-V.ch = () => page(INFO[G.type][2], frame(...CH_SCREEN[view.ph](esc(G.players[G.i] || ''))), 'home', view.ph !== 'done' || !!G.night);
+V.ch = () => page(G.kind ? BEANS[G.kind].t : INFO[G.type][2], frame(...CH_SCREEN[view.ph](esc(G.players[G.i] || ''))), 'home', view.ph !== 'done' || !!G.night);
 
 // Turns and scoring
 // One place decides what follows a turn, whether it was played or skipped
@@ -4662,7 +4672,7 @@ function chSides(){
   go('ch', {ph: 'round'});
 }
 function chFinish(){
-  const t = G.type, hi = CH[t].hi, val = i => t === 'crowd' || t === 'bowl' ? G.res[i].off : t === 'predict' ? G.res[i].v : G.res[i], all = chIn();
+  const t = G.type, hi = CH[t].hi, val = i => ['crowd', 'bowl', 'beans'].includes(t) ? G.res[i].off : t === 'predict' ? G.res[i].v : G.res[i], all = chIn();
   if (t === 'match') { G.order = all; G.win = all.filter(i => !chDup(i) && !G.out[i]); }
   else if (t === 'low') {
     const once = i => G.res.filter(x => x === G.res[i]).length === 1;
@@ -4838,7 +4848,7 @@ function chNight(N){
 // first place scores as many points as there are players, second one fewer, and so on; in the secret-answer and voting games only a winner scores
 function nightScore(){
   const N = G.night, t = G.type, n = G.players.length;
-  const val = i => (t === 'crowd' || t === 'bowl' ? G.res[i].off : t === 'predict' ? G.res[i].v : G.res[i]).toFixed(1);
+  const val = i => (['crowd', 'bowl', 'beans'].includes(t) ? G.res[i].off : t === 'predict' ? G.res[i].v : G.res[i]).toFixed(1);
   const who = chIn();
   G.got = G.players.map((_, i) => {
     if (G.skip[i]) return 0;
@@ -4945,6 +4955,116 @@ function inkPad(){
   cv.addEventListener('pointermove', e => { const s = v.strokes[v.strokes.length - 1]; if (e.pointerId !== id || !s) return; const q = at(e), a = s.p[s.p.length - 1]; if (Math.hypot(q[0] - a[0], q[1] - a[1]) < 2) return; s.p.push(q); v.draw(); });
   ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, e => { if (e.pointerId === id) id = null; }));
 }
+
+/* ---------- Count the beans: twelve daft things to count, all drawn here on one canvas, 300 by 300 ----------
+   A scene has: t (title), ask, many (what the answer counts), n (how many, by level), secs, make (set out the pieces) and draw (one frame at time t).
+   Still scenes give their pieces as s.at, so the replay can tick them off; scenes where things come and go give s.seen(t), the count so far. ---------- */
+const span = (a, b) => a + rnd(b - a + 1), frac = () => Math.random();
+const oval = (x, cx, cy, rx, ry, fill, rot) => { x.beginPath(); x.ellipse(cx, cy, Math.max(0, rx), Math.max(0, ry), rot || 0, 0, 7); x.fillStyle = fill; x.fill(); };
+const box = (x, l, t, w, h, r, fill) => { x.beginPath(); x.roundRect ? x.roundRect(l, t, w, h, r) : x.rect(l, t, w, h); x.fillStyle = fill; x.fill(); };
+const wire = (x, pts, col, w) => { x.strokeStyle = col; x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; chPath(x, pts); };
+const put = (x, cx, cy, k, rot, flip, fn) => { x.save(); x.translate(cx, cy); if (rot) x.rotate(rot); x.scale(flip ? -k : k, k); fn(); x.restore(); };
+// n places inside a shape, as evenly spread as chance allows: each new one is the farthest of a few tries from its neighbours
+function scatter(n, inside){ const out = []; while (out.length < n) { let best = null, far = -1; for (let i = 0; i < 14; i++) { let p; do p = [frac() * 300, frac() * 300]; while (!inside(p[0], p[1])); let near = 1e9; out.forEach(q => { near = Math.min(near, (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2); }); if (near > far) { far = near; best = p; } } out.push(best); } return out; }
+const inOval = (cx, cy, rx, ry) => (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1;
+// n starting times spread over so many seconds, bunched up here and there so there is no steady rhythm to count along to
+const times = (n, secs) => { const t = Array.from({length: n}, (_, i) => (i + frac() * 1.5) / (n + .5) * secs).sort((a, b) => a - b); return t; };
+const duckAt = (x, cx, cy, k, flip) => put(x, cx, cy, k, 0, flip, () => { oval(x, 0, 4, 14, 9, '#FFD21F'); oval(x, -11, 0, 6, 4, '#FFD21F', .6); oval(x, 9, -8, 7.5, 7, '#FFDD45'); oval(x, 17, -7, 5, 2.4, '#FF8A1F'); oval(x, 11, -10, 1.5, 1.5, '#12182E'); oval(x, -2, 4, 7, 4.5, '#F0B800', -.2); });
+const eyeAt = (x, cx, cy, r, open, look) => { oval(x, cx, cy, r, r, '#3F8F4E'); if (open < .1) return wire(x, [[cx - r * .8, cy], [cx + r * .8, cy]], '#12401F', 2); oval(x, cx, cy, r * .92, r * .92 * open, '#FFFFFF'); oval(x, cx + Math.cos(look) * r * .35, cy + Math.sin(look) * r * .35 * open, r * .45, r * .45 * open, '#12182E'); };
+const antAt = (x, cx, cy, rot, t) => put(x, cx, cy, 1.25, rot, false, () => { [-4, 0, 4].forEach((o, i) => { const w = Math.sin(t * 40 + i * 2) * 2; wire(x, [[o + w, -7], [o, 0], [o - w, 7]], '#4A1D12', 1.3); }); oval(x, -7, 0, 5, 3.8, '#7A2E1A'); oval(x, 0, 0, 3, 2.6, '#5C2012'); oval(x, 6, 0, 3.6, 3.2, '#7A2E1A'); });
+const BEANS = {
+  beans: {t: 'Count the beans', pic: '🥫', ask: 'How many baked beans are in the bowl?', many: 'beans', n: [[40, 70], [90, 150]], secs: [6, 5],
+    make: s => { s.at = scatter(s.n, inOval(150, 152, 108, 104)); s.k = Math.min(1.25, 13.5 / Math.sqrt(s.n)) * 1.05; s.rot = s.at.map(() => frac() * 6.3); s.col = s.at.map(() => ['#E8923C', '#DE8430', '#F0A04C', '#D87A2A'][rnd(4)]); },
+    draw(x, t, s){ box(x, 0, 0, 300, 300, 0, '#2C5D7C'); oval(x, 154, 160, 142, 138, 'rgba(0,0,0,.3)'); oval(x, 150, 152, 141, 137, '#F4F7FF'); oval(x, 150, 152, 128, 124, '#7FB2D9'); oval(x, 150, 152, 122, 118, '#C64A14'); oval(x, 120, 100, 60, 26, 'rgba(255,170,90,.25)', -.5);
+      s.at.forEach((p, i) => put(x, p[0], p[1], s.k, s.rot[i], false, () => { x.beginPath(); x.moveTo(-9, 1); x.bezierCurveTo(-11, -9, 11, -9, 9, 1); x.bezierCurveTo(9, 8, 3, 7, 1.5, 3.5); x.bezierCurveTo(0, 1.5, -1, 2, -2.5, 4); x.bezierCurveTo(-5, 8, -9, 6, -9, 1); x.fillStyle = s.col[i]; x.fill(); x.strokeStyle = '#9A3F10'; x.lineWidth = 1.3; x.stroke(); oval(x, -2, -3, 3.4, 1.2, 'rgba(255,255,255,.55)', -.1); })); }},
+  peas: {t: 'Runaway peas', pic: '🫛', ask: 'How many peas are rolling round the plate?', many: 'peas', n: [[18, 32], [38, 60]], secs: [7, 6],
+    make: s => { s.p = Array.from({length: s.n}, () => { const a = frac() * 6.3, r = Math.sqrt(frac()) * 98; return {a, r, v: (.25 + frac() * .6) * (frac() < .5 ? -1 : 1), w: frac() * 6.3, k: .6 + frac() * 1.4}; }); s.where = (i, t) => { const p = s.p[i], r = p.r * .85 + 14 * Math.sin(t * p.k * 1.6 + p.w), a = p.a + p.v * t; return [150 + Math.cos(a) * r, 150 + Math.sin(a) * r]; }; },
+    draw(x, t, s){ box(x, 0, 0, 300, 300, 0, '#8A3B4C'); for (let i = 0; i < 300; i += 40) box(x, i, 0, 20, 300, 0, 'rgba(255,255,255,.07)'); oval(x, 153, 157, 136, 136, 'rgba(0,0,0,.3)'); oval(x, 150, 150, 135, 135, '#F4F7FF'); oval(x, 150, 150, 117, 117, '#DCE4F5'); oval(x, 150, 150, 113, 113, '#FFFFFF');
+      s.p.forEach((_, i) => { const [a, b] = s.where(i, t); oval(x, a + 1.5, b + 2, 7.5, 7.5, 'rgba(0,0,0,.18)'); oval(x, a, b, 7.5, 7.5, '#5DBB3F'); oval(x, a - 2.4, b - 2.6, 2.4, 1.9, '#B6EE9B'); }); }},
+  sprinkles: {t: 'Doughnut disaster', pic: '🍩', ask: 'How many sprinkles are on the doughnut?', many: 'sprinkles', n: [[35, 60], [75, 120]], secs: [6, 5],
+    make: s => { s.at = scatter(s.n, (a, b) => { const r = Math.hypot(a - 150, b - 150); return r < 108 && r > 52; }); s.rot = s.at.map(() => frac() * 3.2); s.col = s.at.map(() => ['#FFE81F', '#59F1FF', '#FFFFFF', '#6BE38A', '#8C5BFF', '#FF7A1F'][rnd(6)]); },
+    draw(x, t, s){ box(x, 0, 0, 300, 300, 0, '#1F6F78'); oval(x, 154, 158, 132, 132, 'rgba(0,0,0,.3)'); oval(x, 150, 150, 131, 131, '#D9913F'); oval(x, 150, 148, 128, 126, '#E9AB5C'); x.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, r = 117 + 5 * Math.sin(a * 9); x.lineTo(150 + Math.cos(a) * r, 150 + Math.sin(a) * r); } x.fillStyle = '#FF6FAE'; x.fill(); oval(x, 150, 150, 44, 44, '#D9913F'); oval(x, 150, 153, 37, 36, '#1F6F78');
+      s.at.forEach((p, i) => { const c = Math.cos(s.rot[i]) * 5, d = Math.sin(s.rot[i]) * 5; wire(x, [[p[0] - c, p[1] - d], [p[0] + c, p[1] + d]], 'rgba(120,20,70,.35)', 5.6); wire(x, [[p[0] - c, p[1] - d], [p[0] + c, p[1] + d]], s.col[i], 4.2); }); }},
+  eyes: {t: 'Too many eyes', pic: '👁️', ask: 'How many eyes does the monster have? Watch out, it blinks.', many: 'eyes', n: [[14, 26], [28, 45]], secs: [7, 6],
+    make: s => { s.at = scatter(s.n, inOval(150, 150, 100, 98)); s.r = s.n > 27 ? 11 : 14; s.p = s.at.map(() => [frac() * 6, 1.6 + frac() * 2.4, frac() * 6.3, s.r * (.75 + frac() * .4)]); },
+    draw(x, t, s){ box(x, 0, 0, 300, 300, 0, '#3B2A66'); x.fillStyle = '#6BCB77'; x.beginPath(); for (let i = 0; i <= 120; i++) { const a = i / 120 * Math.PI * 2, r = (i % 2 ? 122 : 134) + 2 * Math.sin(t * 5 + i); x.lineTo(150 + Math.cos(a) * r, 150 + Math.sin(a) * r * .98); } x.fill(); wire(x, [[95, 28], [78, 4]], '#6BCB77', 9); wire(x, [[205, 28], [222, 4]], '#6BCB77', 9); oval(x, 78, 6, 8, 8, '#FFE81F'); oval(x, 222, 6, 8, 8, '#FFE81F');
+      s.at.forEach((p, i) => { const [o, per, look, r] = s.p[i], c = ((t + o) % per) / per, open = c > .82 ? Math.abs((c - .91) / .09) : 1; eyeAt(x, p[0], p[1], r, open, look + Math.sin(t * 1.5 + i)); }); }},
+  ducks: {t: 'Bath time', pic: '🦆', ask: 'How many ducks are in the bath? They keep diving under.', many: 'ducks', n: [[10, 18], [20, 30]], secs: [8, 7],
+    make: s => { s.at = scatter(s.n, (a, b) => a > 38 && a < 262 && b > 84 && b < 222).sort((a, b) => a[1] - b[1]); s.p = s.at.map(() => [frac() * 9, 3 + frac() * 2.5, frac() < .5, frac() * 6]); },
+    draw(x, t, s){ box(x, 0, 0, 300, 300, 0, '#F2C6D3'); for (let i = 0; i < 300; i += 50) { box(x, i, 0, 2, 300, 0, 'rgba(255,255,255,.6)'); box(x, 0, i, 300, 2, 0, 'rgba(255,255,255,.6)'); } oval(x, 70, 285, 20, 12, '#D9A441'); oval(x, 230, 285, 20, 12, '#D9A441'); box(x, 6, 50, 288, 228, 46, '#FFFFFF'); box(x, 20, 62, 260, 190, 36, '#6CC6F0');
+      for (let i = 0; i < 9; i++) oval(x, 30 + i * 30, 68 + 3 * Math.sin(t * 2 + i), 17, 10, 'rgba(255,255,255,.85)');
+      s.at.forEach((p, i) => { const [o, per, f, w] = s.p[i], c = ((t + o) % per) / per, up = c < .68 ? 1 : c < .76 ? (.76 - c) / .08 : c < .92 ? 0 : (c - .92) / .08; const y = p[1] + 2 * Math.sin(t * 3 + w);
+        if (up < 1) { x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 1.6; x.beginPath(); x.ellipse(p[0], p[1] + 8, 12, 4, 0, 0, 7); x.stroke(); }
+        if (up > 0) { x.save(); x.beginPath(); x.rect(0, 0, 300, p[1] + 14); x.clip(); duckAt(x, p[0], y + (1 - up) * 30, .92, f); x.restore(); } }); }},
+  flies: {t: 'Poo and flies', pic: '💩', ask: 'How many flies are buzzing round the poo?', many: 'flies', n: [[9, 17], [19, 32]], secs: [7, 6],
+    make: s => { s.p = Array.from({length: s.n}, () => ({a: 38 + frac() * 88, b: 34 + frac() * 80, u: 1 + frac() * 1.7, v: 1 + frac() * 1.9, o: frac() * 6.3, q: frac() * 6.3, cy: 125 + frac() * 40})); s.where = (i, t) => { const p = s.p[i]; return [150 + Math.sin(t * p.u + p.o) * p.a + 4 * Math.sin(t * 17 + i), p.cy + Math.cos(t * p.v + p.q) * p.b + 4 * Math.cos(t * 21 + i)]; }; },
+    draw(x, t, s){ box(x, 0, 0, 300, 300, 0, '#A8DDF2'); box(x, 0, 215, 300, 85, 0, '#74C365'); for (let i = 0; i < 24; i++) wire(x, [[i * 13 + 3, 224 + i % 3 * 22], [i * 13 + 6, 214 + i % 3 * 22]], '#4E9E45', 2.4); oval(x, 150, 252, 72, 12, 'rgba(0,0,0,.2)');
+      [[62, 236, 20], [50, 206, 18], [36, 178, 16], [20, 153, 14]].forEach(([w, y, h], i) => oval(x, 150 + (i % 2 ? 3 : -2), y, w, h, i % 2 ? '#8A5530' : '#7A4826')); oval(x, 156, 138, 8, 10, '#8A5530', .4); [128, 172].forEach(e => { oval(x, e, 200, 10, 11, '#FFFFFF'); oval(x, e + 3 * Math.sin(t * 3), 201, 4.5, 5, '#12182E'); }); wire(x, [[132, 224], [142, 231], [158, 231], [168, 224]], '#FFFFFF', 4);
+      s.p.forEach((_, i) => { const [a, b] = s.where(i, t), w = Math.abs(Math.sin(t * 60 + i)); oval(x, a - 5, b - 4, 6, 1.5 + 2.6 * w, 'rgba(255,255,255,.85)', .5); oval(x, a + 5, b - 4, 6, 1.5 + 2.6 * w, 'rgba(255,255,255,.85)', -.5); oval(x, a, b, 5, 4, '#12182E'); oval(x, a - 2, b - 3, 1.6, 1.6, '#E5484D'); oval(x, a + 2, b - 3, 1.6, 1.6, '#E5484D'); }); }},
+  socks: {t: 'Odd socks', pic: '🧦', ask: 'How many STRIPED socks are on the line? Ignore plain and spotty ones.', many: 'striped socks', n: [[7, 13], [13, 22]], secs: [7, 6],
+    make: s => { const all = s.hard ? 40 : 24, per = s.hard ? 10 : 8, rows = all / per, kinds = shuffle(Array.from({length: all}, (_, i) => i < s.n ? 1 : i % 2 ? 0 : 2)); s.k = s.hard ? .78 : 1; s.rows = rows;
+      s.all = kinds.map((kind, i) => ({kind, x: 300 / per * (i % per + .5) - 2, y: (Math.floor(i / per) + .12) * 290 / rows + 10, a: ['#E5484D', '#2A6FDB', '#2E9E4F', '#8C5BFF', '#F08C1A'][rnd(5)], b: ['#FFFFFF', '#FFE81F', '#59F1FF'][rnd(3)]})); s.at = s.all.filter(k => k.kind === 1).map(k => [k.x + 1, k.y + 18 * s.k]); },
+    draw(x, t, s){ box(x, 0, 0, 300, 300, 0, '#A8DDF2'); for (let r = 0; r < s.rows; r++) { const y = (r + .12) * 290 / s.rows + 8; wire(x, [[0, y], [300, y]], '#5C6785', 2); }
+      s.all.forEach((k, i) => put(x, k.x, k.y, s.k, .07 * Math.sin(t * 3 + i), false, () => { x.beginPath(); x.moveTo(-7, 0); x.lineTo(7, 0); x.lineTo(7, 26); x.bezierCurveTo(9, 34, 19, 32, 18, 40); x.bezierCurveTo(17, 46, 2, 45, -4, 39); x.bezierCurveTo(-9, 34, -7, 28, -7, 0); x.fillStyle = k.a; x.fill(); x.save(); x.clip();
+        if (k.kind === 1) for (let j = 0; j < 5; j++) box(x, -12, 5 + j * 9, 36, 4.5, 0, k.b); if (k.kind === 2) [[-3, 7], [4, 13], [-3, 20], [4, 27], [2, 36], [11, 39]].forEach(q => oval(x, q[0], q[1], 2.3, 2.3, k.b)); x.restore(); box(x, -2, -6, 4, 11, 1, '#D9A441'); })); }},
+  toes: {t: 'Alien toes', pic: '🦶', ask: 'How many toes are there altogether?', many: 'toes', n: [[20, 34], [42, 66]], secs: [8, 7],
+    make: s => { const feet = s.hard ? 12 : 6, per = s.hard ? 4 : 3, c = Array(feet).fill(1); let left = s.n - feet; while (left > 0) { const i = rnd(feet); if (c[i] < 8) { c[i]++; left--; } }
+      const cw = 300 / per, ch = 300 / (feet / per), k = s.hard ? .72 : 1.05; s.k = k; s.feet = c.map((n, i) => ({n, x: cw * (i % per + .5), y: ch * (Math.floor(i / per) + .62), col: ['#6BCB77', '#C873F2', '#59C7E8', '#FF9A4D', '#FF7FB0', '#E8D44D'][i % 6]}));
+      s.at = s.feet.flatMap(f => Array.from({length: f.n}, (_, j) => { const u = f.n === 1 ? 0 : j / (f.n - 1) * 2 - 1; return [f.x + u * 32 * k, f.y - (34 - 9 * u * u) * k]; })); },
+    draw(x, t, s){ box(x, 0, 0, 300, 300, 0, '#2B2350'); for (let i = 0; i < 40; i++) oval(x, i * 73 % 300, i * 131 % 300, 1.2, 1.2, 'rgba(255,255,255,.5)'); let j = 0;
+      s.feet.forEach((f, q) => { put(x, f.x, f.y, s.k, 0, false, () => { oval(x, 0, 0, 33, 28, f.col); oval(x, 0, 24, 20, 24, f.col); oval(x, 0, 8, 20, 15, 'rgba(255,255,255,.16)'); }); const r = Math.min(9, 34 / Math.max(3, f.n - 1) + 1) * s.k;
+        for (let i = 0; i < f.n; i++, j++) { const p = s.at[j], w = 1.6 * Math.sin(t * 7 + j + q); oval(x, p[0], p[1] + w, r, r * 1.25, f.col); oval(x, p[0], p[1] - r * .45 + w, r * .55, r * .5, 'rgba(255,255,255,.8)'); } }); }},
+  sheep: {t: 'Counting sheep', pic: '🐑', ask: 'How many sheep jump the fence? Do not nod off.', many: 'sheep', n: [[9, 15], [17, 27]], secs: [10, 11], live: true,
+    make: s => { s.go = times(s.n, s.secs - 2.6); s.p = s.go.map(() => [1.7 + frac() * .5, frac() * 14, frac() < .12]); s.seen = t => s.go.filter((g, i) => t > g + s.p[i][0] * .5).length; },
+    draw(x, t, s){ box(x, 0, 0, 300, 300, 0, '#1B2A5C'); oval(x, 245, 50, 24, 24, '#FFF3C4'); oval(x, 236, 45, 21, 21, '#1B2A5C'); for (let i = 0; i < 26; i++) oval(x, i * 67 % 300, i * 41 % 150, 1.3, 1.3, '#FFFFFF'); oval(x, 150, 330, 260, 130, '#3E8F4B'); [120, 150, 180].forEach(p => box(x, p - 4, 178, 8, 62, 3, '#C58B4A')); box(x, 108, 190, 84, 7, 3, '#D9A05C'); box(x, 108, 212, 84, 7, 3, '#D9A05C');
+      s.go.forEach((g, i) => { const u = (t - g) / s.p[i][0]; if (u < 0 || u > 1) return; const cx = -30 + u * 360, up = Math.max(0, 1 - ((u - .5) / .24) ** 2), cy = 222 + s.p[i][1] - up * 95, black = s.p[i][2];
+        put(x, cx, cy, .95, (u - .5) * up * 1.2, false, () => { [-9, -3, 7, 12].forEach((l, j) => wire(x, [[l, 8], [l + (up ? (j < 2 ? -6 : 6) : 4 * Math.sin(t * 22 + j)), 21]], '#2A2A35', 3.4)); const w = black ? '#4A4458' : '#FFFFFF'; [[-12, 0, 10], [-4, -7, 11], [6, -6, 11], [12, 2, 10], [0, 4, 13]].forEach(b => oval(x, b[0], b[1], b[2], b[2] * .9, w)); oval(x, 22, -5, 8, 6.5, '#2A2A35', .3); oval(x, 17, -11, 5, 2.4, '#2A2A35', -.5); oval(x, 23, -7, 2, 2, '#FFFFFF'); }); }); }},
+  chickens: {t: 'Chicken run', pic: '🐔', ask: 'How many CHICKENS run past? Do not count the ducks.', many: 'chickens', n: [[9, 15], [17, 26]], secs: [10, 11], live: true,
+    make: s => { const d = s.hard ? 9 : 5; s.run = shuffle([...Array(s.n).fill(1), ...Array(d).fill(0)]); const g = times(s.n + d, s.secs - 2.4); s.run = s.run.map((c, i) => ({c, g: g[i], d: 1.3 + frac() * .7, y: 62 + rnd(6) * 38, f: frac() < .5})); s.seen = t => s.run.filter(r => r.c && t > r.g + r.d * .5).length; },
+    draw(x, t, s){ box(x, 0, 0, 300, 300, 0, '#7CC46A'); box(x, 0, 36, 300, 236, 0, '#4B5066'); box(x, 0, 32, 300, 5, 0, '#E6E9F5'); box(x, 0, 271, 300, 5, 0, '#E6E9F5'); [92, 154, 216].forEach(y => { for (let i = 0; i < 6; i++) box(x, i * 54 + 8, y, 28, 4, 2, 'rgba(255,255,255,.45)'); });
+      s.run.slice().sort((a, b) => a.y - b.y).forEach(r => { const u = (t - r.g) / r.d; if (u < 0 || u > 1) return; const cx = -25 + u * 350, hop = Math.abs(Math.sin(t * 16 + r.g)) * 5; if (!r.c) return duckAt(x, r.f ? 300 - cx : cx, r.y - hop, 1.05, r.f);
+        put(x, r.f ? 300 - cx : cx, r.y - hop, 1.1, 0, r.f, () => { [-3, 4].forEach((l, j) => wire(x, [[l, 9], [l + 5 * Math.sin(t * 26 + j * 3), 19]], '#FF9A1F', 2.6)); oval(x, 0, 0, 14, 11, '#FFFFFF'); oval(x, -13, -6, 6, 9, '#FFFFFF', -.5); oval(x, 11, -11, 7, 7.5, '#FFFFFF'); [8, 12, 16].forEach(q => oval(x, q, -19, 3, 4, '#E5484D')); oval(x, 19, -10, 4.5, 2.4, '#FF9A1F'); oval(x, 16, -5, 2.2, 3.4, '#E5484D'); oval(x, 13, -12, 1.5, 1.5, '#12182E'); oval(x, -2, 0, 7, 5.5 + 2 * Math.sin(t * 24), '#DDE3F2', -.2); }); }); }},
+  farts: {t: 'Count the farts', pic: '💨', ask: 'How many times does the cushion let one go?', many: 'farts', n: [[8, 14], [15, 24]], secs: [9, 10], live: true,
+    make: s => { s.go = times(s.n, s.secs - 1.4).map(g => g + .4); s.go.forEach((g, i) => { if (i && g - s.go[i - 1] < .17) s.go[i] = s.go[i - 1] + .17; }); s.p = s.go.map(() => [frac() * 2 - 1, frac()]); s.seen = t => s.go.filter(g => t >= g).length; },
+    draw(x, t, s){ box(x, 0, 0, 300, 300, 0, '#5B3A8C'); oval(x, 150, 300, 210, 62, '#7A54B0'); box(x, 0, 268, 300, 32, 0, '#4A2E75'); let last = 9; s.go.forEach(g => { if (t >= g) last = Math.min(last, t - g); }); const q = last < .3 ? Math.sin(last / .3 * Math.PI) : 0, w = last < .3 ? Math.sin(last * 90) * 2 : 0;
+      s.go.forEach((g, i) => { const u = (t - g) / 1.6; if (u < 0 || u > 1) return; const [dx, z] = s.p[i], cx = 222 + u * (30 + 40 * z), cy = 205 - u * 170, r = 9 + u * 21; x.globalAlpha = (1 - u) * .85; [[0, 0, 1], [-.7, .2, .7], [.7, .25, .75], [.1, -.6, .7]].forEach(c => oval(x, cx + dx * 24 * u + c[0] * r, cy + c[1] * r, r * c[2], r * c[2], '#B7D84B')); x.globalAlpha = 1; });
+      oval(x, 135, 262, 100, 10, 'rgba(0,0,0,.3)'); box(x, 196 + w, 212 + q * 10, 38, 24, 6, '#D8364B'); oval(x, 233 + w, 224 + q * 10, 6, 14 + q * 5, '#A82236'); oval(x, 130, 220 + q * 14, 88 + q * 10, 42 - q * 14, '#F2495F'); oval(x, 105, 202 + q * 16, 34, 9, 'rgba(255,255,255,.3)', -.2);
+      [105, 150].forEach(e => { oval(x, e, 216 + q * 14, 9, last < .3 ? 2.5 : 10, '#FFFFFF'); if (last >= .3) oval(x, e + 2, 218, 4, 5, '#12182E'); }); if (last < .3) oval(x, 128, 240 + q * 8, 7, 7, '#7A1424'); else wire(x, [[116, 236], [124, 241], [134, 241], [142, 236]], '#7A1424', 3.5); }},
+  ants: {t: 'Ants in your pants', pic: '🐜', ask: 'Ants run in and out. How many are still in the pants at the end?', many: 'ants still in the pants', n: [[4, 8], [7, 13]], secs: [10, 12], live: true,
+    make: s => { const out = s.hard ? span(5, 9) : span(2, 4), order = []; let inside = 0, a = s.n + out, b = out; while (a + b) { const leave = b && inside > 1 && (!a || frac() < b / (a + b)); if (leave) { inside--; b--; } else { inside++; a--; } order.push(leave ? -1 : 1); }
+      const g = times(order.length, s.secs - 2); s.run = order.map((d, i) => ({d, g: g[i], leg: rnd(2), from: frac() * 60 - 30, side: 0})); s.run.forEach((r, i) => { if (i) r.g = Math.max(r.g, s.run[i - 1].g + .12); }); s.seen = t => s.run.reduce((k, r) => k + (r.d > 0 ? (t > r.g + 1.05 ? 1 : 0) : (t > r.g ? -1 : 0)), 0); },
+    draw(x, t, s){ box(x, 0, 0, 300, 300, 0, '#F6E3B8'); for (let i = 0; i < 30; i++) oval(x, i * 97 % 300, i * 53 % 300, 1.6, 1.6, '#E2C88E');
+      s.run.forEach(r => { let u = (t - r.g) / 1.1; if (u < 0 || u > 1) return; if (r.d < 0) u = 1 - u; const L = r.leg ? 1 : -1, x0 = 150 + L * (100 + r.from), y0 = 318, x1 = 150 + L * 52, y1 = 165, cx = x0 + (x1 - x0) * u, cy = y0 + (y1 - y0) * u; antAt(x, cx + 3 * Math.sin(t * 14 + r.g), cy, Math.atan2(y1 - y0, x1 - x0) + (r.d < 0 ? Math.PI : 0), t); });
+      const j = 1.6 * Math.sin(t * 30) * Math.min(1, s.seen(t) / 4); x.save(); x.translate(j, 0); x.beginPath(); x.moveTo(62, 50); x.lineTo(238, 50); x.lineTo(262, 205); x.lineTo(162, 212); x.lineTo(150, 140); x.lineTo(138, 212); x.lineTo(38, 205); x.closePath(); x.fillStyle = '#4C8DF5'; x.fill(); x.strokeStyle = '#2A5CB8'; x.lineWidth = 4; x.stroke(); box(x, 58, 40, 184, 22, 6, '#FFFFFF'); for (let i = 0; i < 12; i++) box(x, 66 + i * 15, 44, 3, 14, 1, '#C9D2EA');
+      [[88, 92], [128, 118], [180, 88], [214, 122], [78, 158], [222, 176], [110, 186], [186, 164]].forEach(([a, b]) => { oval(x, a - 4, b, 5.4, 5.4, '#FF6F9F'); oval(x, a + 4, b, 5.4, 5.4, '#FF6F9F'); x.beginPath(); x.moveTo(a - 9, b + 2); x.lineTo(a + 9, b + 2); x.lineTo(a, b + 13); x.fillStyle = '#FF6F9F'; x.fill(); }); x.restore(); }}
+};
+let beanBag = [];                                                              // every scene comes up once before any comes back
+const beanSaid = () => `There ${G.n === 1 ? 'was' : 'were'} <strong>${G.n}</strong> ${BEANS[G.kind].many}`;
+function beanSetup(){
+  if (!beanBag.length) beanBag = shuffle(Object.keys(BEANS));
+  G.kind = !G.night && BEANS[S.bean] ? S.bean : beanBag.pop();
+  const b = BEANS[G.kind], h = G.hard ? 1 : 0; G.n = span(...b.n[h]); G.look = b.secs[h];
+  G.scene = {n: G.n, hard: G.hard, secs: G.look}; b.make(G.scene);
+}
+// Runs the scene on screen. In the replay the pieces are ticked off one by one, or the count climbs as things happen.
+function beanRun(){
+  const cv = document.getElementById('beanfx'); if (!cv) return;
+  const x = cv.getContext('2d'), v = view, b = BEANS[G.kind], s = G.scene, again = v.ph === 'replay', T = s.secs; let t0 = 0, heard = 0;
+  const frame = now => {
+    if (view !== v || !document.body.contains(cv)) return;
+    if (!t0) t0 = now; const t = (now - t0) / 1000;
+    x.setTransform(2, 0, 0, 2, 0, 0); x.globalAlpha = 1; b.draw(x, again && !b.live ? Math.min(t, 60) : Math.min(t, T), s);
+    if (G.kind === 'farts') { const k = s.seen(t); if (k > heard) { heard = k; snd('toot'); } }
+    if (again) { const k = b.live ? s.seen(Math.min(t, T)) : Math.min(s.n, Math.floor(Math.max(0, t - .4) * Math.max(8, s.n / 5)));
+      if (!b.live) for (let i = 0; i < k; i++) { const p = s.where ? s.where(i, Math.min(t, 60)) : s.at[i]; x.strokeStyle = '#12182E'; x.lineWidth = 5; x.beginPath(); x.arc(p[0], p[1], 5, 0, 7); x.stroke(); x.strokeStyle = '#4CF29B'; x.lineWidth = 3; x.stroke(); }
+      const e = document.getElementById('chNum'); if (e && e.textContent !== String(k)) e.textContent = k; }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+A.beanPick = el => { S.bean = el.dataset.k; save(); render(); };
+A.beanAgain = () => go('ch', {ph: 'replay'});
+A.beanBack = () => go('ch', {ph: 'done'});
 
 /* ---------- Three lines: three straight strokes a go, and the room shouts out guesses ---------- */
 const THREE = {
@@ -6176,7 +6296,7 @@ function after(){
   if (view.n === 'three') threePad();
   skipBtn();
   if (view.n === 'fire') padFit();
-  if (view.n === 'ch') chPad();
+  if (view.n === 'ch') { chPad(); beanRun(); }
   tagFit();
   const h = document.getElementById('hold');
   if (h) {
