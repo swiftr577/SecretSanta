@@ -1551,7 +1551,7 @@ button.gift.on{background:var(--raised); color:var(--ink); border-color:var(--hi
 .chgal .won{border-color:var(--p3)}
 .chnums{justify-content:center; margin-top:14px}
 .chnums .chip{min-width:60px; min-height:56px; font-size:1.25rem; justify-content:center}
-.crowd.bowl span{font-size:10cqw}
+.crowd.bowl span{font-size:7.6cqw}
 .chbig{font-size:2rem}
 .chstep{display:flex; align-items:center; gap:14px}
 .chstep b{min-width:2ch; text-align:center; font-size:1.5rem}
@@ -2819,18 +2819,18 @@ const GAMES = {
   circle: {t:'Perfect circle', min:2, lv:['You can see your line as you draw','The ink fades behind your finger']},
   half: {t:'Fair split', min:2, lv:['A simple shape','A lumpy, lopsided shape']},
   crowd: {t:'How many?', min:2, lv:['Fewer things and 5 seconds to look','More things and 4 seconds to look']},
-  taps: {t:'Exact taps', min:2, lv:['A small target and no distractions','A big target, with numbers to put you off']},
+  taps: {t:'Exact taps', min:2, lv:['30 to 50 taps','60 to 100 taps, with numbers to put you off']},
   line: {t:'Longest line', min:2, lv:['8 seconds to draw','5 seconds to draw']},
   blind: {t:'Blind drawing', min:2, lv:['Simple things to draw','Trickier things to draw']},
   low: {t:'Lowest number', min:3, lv:['Plenty of numbers to pick from','Fewer numbers, so more clashes']},
   sides: {t:'High and low', min:3, lv:['Pick from 10 numbers or more','Fewer numbers, so more clashes']},
   predict: {t:'Big promise', min:2, lv:['45 seconds each','30 seconds each']},
   match: {t:'Don\'t match', min:3, lv:['Topics with lots of answers','Topics with only a few answers']},
-  bowl: {t:'In the bowl', min:2, lv:['3 kinds of thing and 7 seconds to look','4 kinds of thing and 5 seconds to look']},
+  bowl: {t:'In the bowl', min:2, lv:['3 kinds, 6 to 12 of each, 7 seconds to look','4 kinds, 8 to 18 of each, 5 seconds to look']},
   words: {t:'Keep talking', min:2, lv:['Common letters and 5-second pauses','Any letter and 3-second pauses']}
 };
 
-const VERSION = '4.0'; // bump this with each change, and the cache name in sw.js
+const VERSION = '4.1'; // bump this with each change, and the cache name in sw.js
 
 /* ---------- storage ---------- */
 const KEY = 'pass-the-phone-v1';
@@ -4542,12 +4542,12 @@ const CH_SETUP = {
   horse(){ G.cards = G.hard ? 3 : 2; },
   copy(){ G.pads = G.hard ? 6 : 4; G.on = G.hard ? 330 : 560; G.off = G.hard ? 130 : 220; },
   beat(){ G.n = G.hard ? 12 : 8; G.gapMs = G.hard ? 900 : 600; },
-  taps(){ G.target = G.hard ? 25 + rnd(26) : 12 + rnd(9); },
+  taps(){ G.target = G.hard ? 60 + rnd(41) : 30 + rnd(21); },
   half(){ G.shape = chShape(G.hard); },
   blind(){ G.subject = pickOne(G.hard ? CH_TRICKY : CH_DRAW.filter(x => !CH_TRICKY.includes(x))); },
   crowd(){ G.look = G.hard ? 4 : 5; G.n = G.hard ? 23 + rnd(45) : 12 + rnd(19); G.thing = pickOne(CH_THINGS); G.spots = chScatter(Array(G.n).fill(G.thing), 10, 2.5, 25); },
-  bowl(){ G.look = G.hard ? 5 : 7; G.items = shuffle(CH_BOWL).slice(0, G.hard ? 4 : 3).map(e => ({e, n: 2 + rnd(G.hard ? 6 : 4)}));
-    G.spots = chScatter(shuffle(G.items.flatMap(o => Array(o.n).fill(o.e))), 6, 3, 35); },
+  bowl(){ G.look = G.hard ? 5 : 7; G.items = shuffle(CH_BOWL).slice(0, G.hard ? 4 : 3).map(e => ({e, n: G.hard ? 8 + rnd(11) : 6 + rnd(7)}));
+    G.spots = chScatter(shuffle(G.items.flatMap(o => Array(o.n).fill(o.e))), 9, 2.4, 35); },
   low(){ const n = G.players.length; G.max = G.hard ? n + 1 : Math.max(6, n + 3); },
   sides(){ const n = G.players.length; G.max = G.hard ? Math.max(6, n + 1) : Math.max(10, n + 3); G.round = 1; G.pts = G.players.map(() => 0); G.picks = []; },
   line(){ G.secs = G.hard ? 5 : 8; },
@@ -4683,7 +4683,7 @@ A.chLook = () => { view.on = true; render(); snd('ding'); chLater(() => go('ch',
 A.chSkip = () => { G.skip[G.i] = true; chNext(); };
 A.chReal = () => go('ch', {ph: 'hand'});
 A.chGo = el => { G.prac = !!(el && el.dataset.p); if (G.prac) { G.tried[G.i] = true; if (G.type === 'half') G.pshape = chShape(G.hard); }
-  go('ch', {ph: 'play', num: '', taps: 0, count: 0, goal: 0, cnt: [0, 0, 0, 0], streak: 0, seq: [], hits: []});
+  go('ch', {ph: 'play', num: '', taps: 0, count: 0, goal: 0, cnt: [10, 10, 10, 10], streak: 0, seq: [], hits: []});
   if (G.type === 'copy') chLater(chShow, 700);
   if (G.type === 'beat') chLater(chTick, 900);
   if (G.type === 'taps' && G.hard) { const v = view, noise = () => { if (view !== v) return; const e = document.getElementById('chNoise'); if (e) { e.textContent = 1 + rnd(60); chLater(noise, 350 + rnd(500)); } }; noise(); } };
@@ -4738,7 +4738,7 @@ A.chSaid = el => { if (view.ph !== 'play' || performance.now() < lockUntil) retu
   if (!view.live) { view.live = 1; el.textContent = 'Word'; } else { view.count++; document.getElementById('chCount').textContent = view.count; snd('tick'); }
   const k = view.live = view.live + 1; pulse(el, 'hit'); pulse(document.getElementById('chFuse'), 'burn'); chLater(() => { if (view.live === k) chEndWords(); }, G.gap * 1000); };
 A.chStop = () => { if (view.live) chEndWords(); };
-A.chStep = el => { const k = +el.dataset.k; view.cnt[k] = Math.max(0, Math.min(12, view.cnt[k] + +el.dataset.n)); document.getElementById('chB' + k).textContent = view.cnt[k]; };
+A.chStep = el => { const k = +el.dataset.k; view.cnt[k] = Math.max(0, Math.min(30, view.cnt[k] + +el.dataset.n)); document.getElementById('chB' + k).textContent = view.cnt[k]; };
 A.chBowl = () => { G.res[G.i] = {cnt: view.cnt.slice(), off: G.items.reduce((s, o, k) => s + Math.abs(o.n - view.cnt[k]), 0)}; snd('ding'); chNext(); };
 A.chVote = el => { G.win = [+el.dataset.i]; chFinish(); };
 A.chBlindDone = () => {
