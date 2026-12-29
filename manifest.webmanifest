@@ -1,14 +1,14 @@
 {
   "name": "Pass the Phone",
   "short_name": "Pass the Phone",
-  "description": "Secret Santa and party games for one phone passed around the room.",
+  "description": "Party games and Secret Santa for one phone passed around the room.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0A0C1B",
   "theme_color": "#0A0C1B",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {"src": "icon-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
   ]
 }
